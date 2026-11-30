@@ -1,0 +1,27 @@
+[project]
+name = "os-viva-backend"
+version = "0.1.0"
+description = "Local-first oral exam learning companion for xv6 OS labs"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115.0,<0.120.0",
+  "uvicorn[standard]>=0.32.0,<0.36.0",
+  "pydantic>=2.9.0,<3.0.0",
+  "python-multipart>=0.0.12,<0.1.0",
+  "httpx>=0.27.2,<0.29.0",
+  "pymupdf>=1.24.10,<1.27.0",
+  "python-docx>=1.1.2,<2.0.0",
+  "tree-sitter>=0.23.0,<0.26.0",
+  "tree-sitter-c>=0.23.0,<0.25.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0,<9.0.0",
+  "pytest-asyncio>=0.24.0,<1.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["."]

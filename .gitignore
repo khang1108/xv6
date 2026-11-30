@@ -31,3 +31,8 @@ barrier
 .env
 .env.local
 .env.example
+viva/data/
+viva/backend/.venv/
+viva/frontend/node_modules/
+viva/frontend/dist/
+viva/.env
