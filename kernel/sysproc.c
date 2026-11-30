@@ -137,7 +137,7 @@ uint64 sys_pgaccess(void)
 {
   uint64 base, mask_addr;
   int len;
-  
+
   argaddr(0, &base);
   argint(1, &len);
   argaddr(2, &mask_addr);
@@ -148,9 +148,10 @@ uint64 sys_pgaccess(void)
   uint curMask = 0; // Dùng để lưu lại các page đang được bật
 
   for(int i = 0; i < len; i++){
-    uint64 first_addr_pagetable = base + i * PGSIZE;
-
-    if(first_addr_pagetable >= MAXVA) return -1;
+    uint64 offset = (uint64)i * PGSIZE;
+    if(base >= MAXVA || MAXVA - base <= offset)
+      return -1;
+    uint64 first_addr_pagetable = base + offset;
 
     // Tìm Page Table Entry (PTE) thông qua việc walk trên pagetable
     // đây là ô nhớ 64bit dùng để mô tả 1 trang bộ nhớ 4096 bytes
@@ -160,16 +161,17 @@ uint64 sys_pgaccess(void)
     // Vị trí bit :   7     6     5     4   |   3     2     1     0
     // Tên cờ     :   D     A     G     U   |   X     W     R     V
 
-    // Kiểm tra nếu PTE_V và PTE_A được bật thì đánh dấu bit 
-    // tương ứng cho bảng trang trong curMask và tắt bit PTE_A đi 
-    // ta cần tắt bit PTE_A để reset chu kỳ tránh lần đọc sau bị báo trùng.
+    // Kiểm tra nếu PTE_V và PTE_A được bật thì đánh dấu bit
+    // tương ứng cho bảng trang trong curMask, tắt PTE_A và chỉ vô hiệu hóa
+    // đúng mục TLB của trang đó thay vì xóa trắng toàn bộ TLB.
     if(pte != 0 && (*pte & PTE_V) && (*pte & PTE_A)){
       curMask |= (1U << i);
       *pte &= ~PTE_A;
+      sfence_vma_va(PGROUNDDOWN(first_addr_pagetable));
     }
   }
 
-  if(copyout(p->pagetable, mask_addr, (char*)&curMask, 
+  if(copyout(p->pagetable, mask_addr, (char*)&curMask,
       sizeof(curMask)) < 0) return -1;
 
   return 0;

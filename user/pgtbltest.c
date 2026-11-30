@@ -1,7 +1,7 @@
-#include "kernel/fcntl.h"
 #include "kernel/param.h"
-#include "kernel/riscv.h"
+#include "kernel/fcntl.h"
 #include "kernel/types.h"
+#include "kernel/riscv.h"
 #include "user/user.h"
 
 void ugetpid_test();

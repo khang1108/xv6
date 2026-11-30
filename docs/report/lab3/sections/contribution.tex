@@ -19,12 +19,15 @@ thực hành 03 -- Page Table.
                     \item Định nghĩa cờ \code{PTE\_A} (\code{1L << 6})
                     trong \texttt{kernel/riscv.h} và đăng ký system call
                     \code{SYS\_pgaccess = 25}.
-                    \item Viết hàm \code{sys\_pgaccess()} trong
-                    \texttt{kernel/sysproc.c} dùng \code{walk()}, tắt
-                    \code{PTE\_A} và chép kết quả qua \code{copyout()}.
-                    \item Review Pull Request, gộp các nhánh lên
-                    \texttt{main}, viết test \texttt{pgtbltest} và tổng
-                    hợp báo cáo.
+                    \item Cài đặt hàm \code{sys\_pgaccess()} trong
+                    \texttt{kernel/sysproc.c} dùng \code{walk()}, xóa cờ
+                    \code{PTE\_A}, vô hiệu hóa chọn lọc TLB qua
+                    \code{sfence\_vma\_va()} và sao chép kết quả qua
+                    \code{copyout()}.
+                    \item Rà soát Pull Request, hợp nhất các nhánh vào
+                    \texttt{main}, xây dựng bộ kiểm thử
+                    \texttt{pgaccesstest}, \texttt{pgtbltest} và tổng hợp
+                    báo cáo.
                 \end{itemize}
               \end{minipage}
             & 100\% \\
@@ -32,14 +35,15 @@ thực hành 03 -- Page Table.
         Hoàng Trọng Nghĩa & 24120103 \newline (Thành viên)
             & \begin{minipage}[t]{\linewidth}
                 \begin{itemize}[leftmargin=*, noitemsep, topsep=0pt]
-                    \item Viết hàm \code{vmprint()} và hàm đệ quy
+                    \item Cài đặt hàm \code{vmprint()} và hàm đệ quy
                     \code{vmprintwalk()} trong \texttt{kernel/vm.c},
-                    khai báo tại \texttt{kernel/defs.h}.
-                    \item Thêm lời gọi in bảng trang cho tiến trình
+                    khai báo nguyên mẫu tại \texttt{kernel/defs.h}.
+                    \item Bổ sung lời gọi in bảng trang cho tiến trình
                     \code{init} (\code{p->pid == 1}) ở cuối
                     \texttt{kernel/exec.c}.
-                    \item Chạy thử trên QEMU, giải thích các trang lá
-                    cùng bit quyền và viết nội dung mục \texttt{vmprint}.
+                    \item Kiểm thử trên QEMU, phân tích các trang lá
+                    cùng bit phân quyền và biên soạn mục
+                    \texttt{vmprint}.
                 \end{itemize}
               \end{minipage}
             & 100\% \\
@@ -47,15 +51,16 @@ thực hành 03 -- Page Table.
         Phạm Minh Trọng & 24120151 \newline (Thành viên)
             & \begin{minipage}[t]{\linewidth}
                 \begin{itemize}[leftmargin=*, noitemsep, topsep=0pt]
-                    \item Khai báo \code{USYSCALL},
-                    \code{struct usyscall} và thêm con trỏ quản lý vào
-                    \code{struct proc}.
+                    \item Định nghĩa \code{USYSCALL},
+                    \code{struct usyscall} và bổ sung con trỏ quản lý
+                    vào \code{struct proc}.
                     \item Cài đặt cấp phát, ánh xạ \code{PTE\_R | PTE\_U},
-                    gỡ ánh xạ và giải phóng trang trong
+                    gỡ ánh xạ và thu hồi trang chia sẻ trong
                     \texttt{kernel/proc.c}.
-                    \item Viết \code{ugetpid()} trong
-                    \texttt{user/ulib.c}, tạo \texttt{user/ugetpidtest.c}
-                    và chạy kiểm tra trên QEMU.
+                    \item Cài đặt \code{ugetpid()} trong
+                    \texttt{user/ulib.c}, xây dựng chương trình kiểm thử
+                    \texttt{user/ugetpidtest.c} trên QEMU và biên soạn
+                    mục \texttt{ugetpid}.
                 \end{itemize}
               \end{minipage}
             & 100\% \\
