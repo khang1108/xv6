@@ -1,0 +1,154 @@
+\section{ugetpid.c}
+Trong hệ điều hành xv6, thông thường khi một tiến trình gọi
+\code{getpid()}, chương trình phải thực hiện lệnh \code{ecall} để bẫy
+vào kernel, lưu các thanh ghi vào \code{TRAPFRAME}, chuyển bảng trang
+sang kernel rồi mới đọc giá trị PID và quay lại chế độ người dùng bằng
+\code{sret} \cite{xv6book}. Để giảm chi phí chuyển đổi ngữ cảnh đặc
+quyền cho những dữ liệu chỉ đọc, bài thực hành yêu cầu chia sẻ một trang
+nhớ chỉ đọc giữa kernel và tiến trình user tại địa chỉ ảo cố định
+\code{USYSCALL}, giúp hàm \code{ugetpid()} đọc trực tiếp PID ngay ở không
+gian người dùng \cite{hcmus_os_lab3,mitpgtbl}.
+
+\subsection{Triển khai}
+Để triển khai tính năng này, trước tiên ta định nghĩa địa chỉ ảo
+\code{USYSCALL} trong tệp \texttt{kernel/memlayout.h} với giá trị bằng
+\code{TRAPFRAME - PGSIZE}, tức nằm thấp hơn \code{TRAPFRAME} đúng một
+trang $4096$ byte. Tiếp theo, nhóm tạo tệp \texttt{kernel/usyscall.h} để
+định nghĩa cấu trúc \code{struct usyscall} gồm một trường \code{int pid},
+kèm chỉ thị \texttt{\#ifndef XV6\_USYSCALL\_H} nhằm tránh lỗi khai báo
+trùng khi nạp ở cả phía kernel lẫn user. Trong \code{struct proc} của tệp
+\texttt{kernel/proc.h}, ta bổ sung con trỏ \code{struct usyscall
+*usyscall} để mỗi tiến trình quản lý trang chia sẻ riêng của mình
+\cite{xv6vm}.
+
+Khi một tiến trình mới được khởi tạo trong hàm \code{allocproc()} tại
+\texttt{kernel/proc.c}, sau khi đã cấp PID và trang \code{trapframe}, ta
+gọi \code{kalloc()} để cấp phát một trang vật lý cho \code{p->usyscall}.
+Nếu hết bộ nhớ vật lý và \code{kalloc()} trả về $0$, hàm sẽ gọi
+\code{freeproc(p)} để thu hồi các tài nguyên đã cấp phát trước đó, nhả
+khóa \code{release(\&p->lock)} rồi trả về $0$. Khi cấp phát thành công,
+ta dùng \code{memset()} khởi tạo cả $4096$ byte về $0$ nhằm tránh rò rỉ
+dữ liệu cũ từ kernel, sau đó gán \code{p->usyscall->pid = p->pid}.
+
+\paragraph*{Ánh xạ và thu hồi:} Sau khi đã cấp phát trang vật lý, bước
+tiếp theo là gắn trang này vào bảng trang của tiến trình trong hàm
+\code{proc\_pagetable()}. Ngay dưới đoạn ánh xạ \code{TRAMPOLINE} và
+\code{TRAPFRAME}, ta gọi \code{mappages()} để ánh xạ địa chỉ ảo
+\code{USYSCALL} kích thước \code{PGSIZE} tới \code{(uint64)p->usyscall}
+với cờ quyền \code{PTE\_R | PTE\_U}. Ta chỉ bật quyền đọc cho user mà
+không bật \code{PTE\_W} để chương trình người dùng đọc được PID nhưng
+không thể tự ý ghi đè. Nếu \code{mappages()} thất bại, ta dùng
+\code{uvmunmap()} gỡ lại hai ánh xạ \code{TRAPFRAME} và
+\code{TRAMPOLINE} với \code{do\_free = 0} rồi gọi
+\code{uvmfree(pagetable, 0)} tương tự nhánh xử lý lỗi ngay phía trên
+trong tệp \texttt{kernel/proc.c}.
+
+Khi tiến trình kết thúc và gọi \code{proc\_freepagetable()}, ta phải
+gọi \code{uvmunmap()} tại địa chỉ \code{USYSCALL} với độ dài $1$ trang
+và \code{do\_free = 0} trước khi chạy \code{uvmfree(pagetable, sz)}. Lý
+do là hàm \code{freewalk()} bên trong \code{uvmfree()} yêu cầu mọi trang
+lá phải được gỡ ánh xạ trước; nếu bỏ sót bước này, kernel sẽ dừng với
+lỗi \code{panic("freewalk: leaf")}. Tham số \code{do\_free} được đặt
+bằng $0$ vì trang vật lý của \code{p->usyscall} sẽ được thu hồi bằng
+\code{kfree()} bên trong \code{freeproc()} trước khi đặt con trỏ về $0$.
+
+\paragraph*{Hàm đọc nhanh ở user, bản chất hiệu năng và câu hỏi mở rộng:} Ở
+không gian người dùng, nhóm khai báo nguyên mẫu hàm \code{int
+ugetpid(void);} trong tệp \texttt{user/user.h} và cài đặt phần thân
+trong \texttt{user/ulib.c}. Trong \code{ugetpid()}, ta ép kiểu địa chỉ
+\code{USYSCALL} sang \code{struct usyscall *} rồi trả về giá trị trường
+\code{pid}. Về bản chất hệ điều hành, chi phí của \code{getpid()} thông
+thường không nằm ở lệnh đọc số nguyên mà nằm ở cặp chuyển ngữ cảnh
+\code{uservec}/\code{userret} trong \texttt{trampoline.S}: lưu và khôi
+phục $32$ thanh ghi trong \code{TRAPFRAME}, đồng thời đổi thanh ghi
+\code{satp} và xóa TLB hai lần cho mỗi lời gọi hệ thống. Trong khi đó,
+\code{ugetpid()} chỉ thực hiện phép nạp bộ nhớ trực tiếp ngay ở chế độ
+người dùng, tương đồng về nguyên lý với cơ chế \texttt{vDSO} trên nhân
+Linux thực tế.
+
+Theo câu hỏi mở rộng của đề bài \cite{hcmus_os_lab3}, những lời gọi hệ
+thống khác trong xv6 chỉ đọc dữ liệu sẵn có mà không làm thay đổi trạng
+thái của kernel cũng có thể được tăng tốc qua trang chia sẻ này. Ví dụ
+như \code{getppid()} nếu lưu thêm trường \code{ppid} vào
+\code{struct usyscall} và cập nhật lại khi \code{fork()} hoặc khi tiến
+trình cha kết thúc; \code{uptime()} nếu kernel chia sẻ chung một trang
+chỉ đọc chứa biến đếm \code{ticks}; hay thao tác đọc kích thước bộ nhớ
+\code{p->sz} khi được kernel đồng bộ sau mỗi lần thực thi \code{exec()}
+hoặc \code{sbrk()}.
+
+Sơ đồ dưới đây tóm tắt luồng ánh xạ trang \code{USYSCALL} và cách
+\code{ugetpid()} đọc trực tiếp PID từ không gian người dùng mà không cần
+chuyển ngữ cảnh vào kernel:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{images/usyscall_arch.png}
+  \caption{Kiến trúc ánh xạ trang \code{USYSCALL} và luồng truy xuất của
+  \code{ugetpid()}}
+  \label{fig:usyscall_arch}
+\end{figure}
+
+\subsection{Kiểm thử}
+Để kiểm chứng có hệ thống cơ chế chia sẻ trang \code{USYSCALL} và hàm
+\code{ugetpid()}, nhóm xây dựng chương trình kiểm thử tự động
+\texttt{user/ugetpidtest.c} (khai báo trong \code{UPROGS} của
+\texttt{Makefile}) gồm $6$ kịch bản kiểm thử độc lập bao phủ từ trường
+hợp đơn lẻ, đa tiến trình đồng thời, thay thế bảng trang qua
+\code{exec()}, bảo vệ chống ghi, chịu tải đến đo thông lượng thực tế
+(Bảng~\ref{tab:ugetpid_checks}).
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{l p{0.28\textwidth} X}
+        \toprule
+        \textbf{Mã} & \textbf{Tình huống kiểm thử} &
+        \textbf{Đầu vào và kết quả kỳ vọng} \\
+        \midrule
+        \textbf{TC1} & Tiến trình đơn lẻ &
+        Đối chiếu trực tiếp \code{ugetpid() == getpid()} ngay trên tiến
+        trình đang chạy. \\
+        \textbf{TC2} & Cây tiến trình đồng thời &
+        Khởi tạo $8$ tiến trình con và $8$ tiến trình cháu tồn tại đồng
+        thời (đồng bộ qua \code{pipe()}); mọi nút đều đọc đúng PID riêng
+        biệt, bảo đảm cô lập trang vật lý giữa các tiến trình. \\
+        \textbf{TC3} & Bảo toàn qua \code{exec()} &
+        Tiến trình con gọi \code{exec("ugetpidtest", ...)} để nạp ảnh bộ
+        nhớ và bảng trang mới; xác nhận \code{ugetpid()} sau
+        \code{exec()} vẫn khớp đúng PID ban đầu. \\
+        \textbf{TC4} & Bảo vệ chỉ đọc (\code{PTE\_W = 0}) &
+        Tiến trình con cố ghi đè vào \code{USYSCALL} (\code{0x3fffffd000});
+        MMU kích hoạt ngoại lệ lỗi trang khi ghi (\code{scause = 0xf}),
+        kernel chấm dứt tiến trình con (\code{exit = -1}) và giữ nguyên
+        PID của cha. \\
+        \textbf{TC5} & Chịu tải \& rò rỉ bộ nhớ &
+        Lặp $100$ chu kỳ \code{fork()}/\code{wait()} liên tiếp (vượt giới
+        hạn \code{NPROC = 64}) và đối chiếu \code{sysinfo().freemem}
+        trước/sau bằng nhau, xác nhận không rò rỉ khung trang hay gây
+        \code{panic("freewalk: leaf")}. \\
+        \textbf{TC6} & Đo thông lượng thực nghiệm &
+        So sánh số lần gọi thực thi được trong cùng cửa sổ đồng hồ
+        (\code{uptime()}) giữa \code{getpid()} và \code{ugetpid()}; kết
+        quả thực tế đạt $30\,000$ so với $22\,120\,000$ lượt gọi trong
+        $11$ tick (nhanh gấp $737{,}3$ lần do loại bỏ chi phí bẫy chuyển
+        ngữ cảnh vào nhân). \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Các kịch bản kiểm thử tự động trong
+    \texttt{user/ugetpidtest.c}}
+    \label{tab:ugetpid_checks}
+\end{table}
+
+Khi thực thi \texttt{ugetpidtest} trên QEMU
+(Hình~\ref{fig:ugetpid_qemu}), cả $6$ kịch bản kiểm thử đều vượt qua
+(trong đó \textbf{TC4} ghi nhận đúng bẫy phần cứng \code{scause 0xf} tại
+\code{stval=0x3fffffd000} và \textbf{TC6} ghi nhận mức tăng tốc vượt
+trội nhờ loại bỏ chuyển đổi ngữ cảnh đặc quyền):
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/ugetpidtest-qemu.png}
+    \caption{Kết quả chạy bộ kiểm thử \texttt{ugetpidtest} trên QEMU}
+    \label{fig:ugetpid_qemu}
+\end{figure}

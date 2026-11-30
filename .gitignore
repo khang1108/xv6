@@ -27,3 +27,7 @@ barrier
 *.dSYM
 *.pcap
 .cache/
+.agents/
+.env
+.env.local
+.env.example

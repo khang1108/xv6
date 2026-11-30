@@ -1,0 +1,158 @@
+\section{pgaccess.c}
+Trong hệ điều hành hoặc ở một số bộ thu gom rác phía không gian người
+dùng, chương trình cần xác định trong khoảng thời gian vừa qua những
+trang nhớ nào đã được đọc hoặc ghi \cite{hcmus_os_lab3,mitpgtbl}. Trên
+kiến trúc RISC-V Sv39, mỗi mục PTE có sẵn cờ truy cập \code{PTE\_A} nằm
+ở vị trí bit thứ $6$ \cite{riscvspec}. Khi CPU truy xuất một trang nhớ
+và xảy ra trượt TLB, phần cứng MMU sẽ tự động đặt bit \code{PTE\_A} từ
+$0$ lên $1$. Tuy nhiên, phần cứng chỉ tự động bật bit này lên $1$ mà
+không tự xóa về $0$, đồng thời tiến trình user cũng không có quyền đọc
+hay sửa trực tiếp bảng trang trong kernel. Vì vậy, ta cần bổ sung lời
+gọi hệ thống \code{pgaccess()} để kernel kiểm tra trạng thái bit
+\code{PTE\_A}, tổng hợp kết quả vào một mặt nạ bit rồi xóa
+\code{PTE\_A} về $0$ cho chu kỳ kiểm tra tiếp theo.
+
+\subsection{Triển khai}
+Trước tiên, trong tệp \texttt{kernel/riscv.h}, ta định nghĩa hằng số
+\code{\#define PTE\_A (1L << 6)} có giá trị bằng $64$. Nhóm sử dụng hậu
+tố \code{1L} thay vì \code{1} để hằng số mang kiểu $64$ bit tương thích
+với \code{pte\_t}, bảo đảm phép đảo bit \texttt{\textasciitilde{}PTE\_A}
+không làm mất các bit cao khi xóa cờ. Tiếp đó, ta đăng ký system call
+mới bằng cách thêm \code{SYS\_pgaccess = 25} vào
+\texttt{kernel/syscall.h}, khai báo \code{sys\_pgaccess()} và gắn vào
+bảng điều phối \code{syscalls[]} cùng mảng \code{syscall\_names[]} trong
+\texttt{kernel/syscall.c}. Phía không gian người dùng, nhóm khai báo hàm
+\code{pgaccess()} nhận ba đối số \code{(base, len, mask)} trong
+\texttt{user/user.h} và bổ sung mục \code{entry("pgaccess");} vào
+\texttt{user/usys.pl}.
+
+\paragraph*{Quét PTE và xóa cờ truy cập:} Khi user gọi
+\code{pgaccess()}, hàm \code{sys\_pgaccess()} trong tệp
+\texttt{kernel/sysproc.c} lần lượt gọi \code{argaddr()} đọc \code{base}
+ở đối số $0$, \code{argint()} đọc \code{len} ở đối số $1$ và
+\code{argaddr()} đọc địa chỉ đích \code{mask\_addr} ở đối số $2$. Vì
+biến mặt nạ \code{curMask} có kiểu \code{uint} kích thước $32$ bit, hàm
+kiểm tra điều kiện \code{len < 0 || len > 32} và trả về $-1$ nếu vi phạm
+nhằm ngăn lỗi tràn bit hoặc vòng lặp với số trang âm.
+
+Tiếp theo, hàm khởi tạo \code{uint curMask = 0} và duyệt chỉ số \code{i}
+từ $0$ đến \code{len - 1}. Ở mỗi bước, ta kiểm tra chống tràn số học
+$64$ bit trước khi tính \code{va = base + i * PGSIZE}: nếu
+\code{base >= MAXVA} hoặc \code{MAXVA - base <= i * PGSIZE}, hàm trả về
+$-1$ ngay trước khi gọi \code{walk()}, tránh lỗi \code{panic("walk")}
+hoặc tràn số quay vòng về địa chỉ thấp. Sau đó, ta gọi
+\code{walk(p->pagetable, va, 0)} với đối số \code{alloc = 0} để chỉ tra
+cứu mục PTE hiện có; nếu trang ảo đó chưa được ánh xạ thì \code{walk()}
+trả về $0$ thay vì cấp phát thêm bảng trang mới.
+
+Khi thu được con trỏ \code{pte}, hàm kiểm tra đồng thời ba điều kiện
+\code{pte != 0}, \code{(*pte \& PTE\_V)} và \code{(*pte \& PTE\_A)}. Nếu
+cả ba đều thỏa mãn, trang nhớ tương ứng đã được truy cập kể từ lần kiểm
+tra trước; ta bật bit thứ \code{i} trong \code{curMask} bằng phép gán
+\code{curMask |= (1U << i)} (dùng \code{1U} để phép dịch tới bit $31$
+không gây hành vi bất định trên số nguyên có dấu), xóa cờ \code{PTE\_A}
+trong mục bảng trang bằng \texttt{*pte \&= \textasciitilde{}PTE\_A}, rồi
+gọi ngay hàm \code{sfence\_vma\_va(PGROUNDDOWN(va))} thực thi lệnh hợp
+ngữ \code{sfence.vma va, zero}. Khác với xóa trắng toàn bộ bộ đệm dịch
+địa chỉ bằng \code{sfence\_vma()}, việc chỉ vô hiệu hóa đúng mục TLB
+tương ứng vừa bảo đảm tính nhất quán giữa TLB và RAM để lần truy cập kế
+tiếp phần cứng đặt lại \code{PTE\_A = 1}, vừa giữ nguyên các mục TLB
+đang được dùng cho trang mã lệnh và ngăn xếp. Cuối cùng, kernel dùng
+\code{copyout()} sao chép $4$ byte của \code{curMask} sang
+\code{mask\_addr}; nếu \code{copyout()} thất bại thì hàm trả về $-1$,
+ngược lại trả về $0$. Trình tự tương tác giữa tiến trình user, MMU và
+\code{sys\_pgaccess()} được minh họa trong Hình~\ref{fig:pgaccess_seq}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{images/pgaccess_seq.png}
+    \caption{Luồng tương tác giữa user, MMU và \texttt{sys\_pgaccess()}
+    khi đọc và xóa bit \texttt{PTE\_A}}
+    \label{fig:pgaccess_seq}
+\end{figure}
+
+\subsection{Kiểm thử}
+Bên cạnh chương trình \texttt{user/pgtbltest.c} theo mẫu của bài thực
+hành, nhóm xây dựng thêm bộ kiểm thử chuyên sâu
+\texttt{user/pgaccesstest.c} gồm $6$ nhóm kịch bản độc lập từ chu kỳ
+không có truy cập, phân biệt thao tác đọc/ghi, đa truy vấn có giao nhau,
+điều kiện biên, đầu vào bất hợp lệ đến kiểm thử ngẫu nhiên $50$ vòng
+truy vấn (Bảng~\ref{tab:pgaccess_checks}).
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{l p{0.27\textwidth} X}
+        \toprule
+        \textbf{Mã} & \textbf{Tình huống kiểm thử} &
+        \textbf{Đầu vào và kết quả kỳ vọng} \\
+        \midrule
+        \textbf{TC1} & Chu kỳ không có truy cập &
+        Xóa cờ khởi tạo ban đầu rồi gọi lại \code{pgaccess(buf, 32,
+        \&abits)} khi chưa truy xuất trang nào; kỳ vọng \code{abits ==
+        0x0}. \\
+        \textbf{TC2} & Phân biệt thao tác đọc và ghi &
+        Chỉ đọc các trang $\{2, 11\}$ (không bật \code{PTE\_D}) và chỉ ghi
+        các trang $\{5, 19\}$; kỳ vọng \code{abits == 0x80824}, các trang
+        còn lại bằng $0$. \\
+        \textbf{TC3} & Đa truy vấn \& làm mới TLB &
+        Truy vấn liên tiếp $S_1 = \{1, 4, 10\}$ rồi $S_2 = \{4, 15, 30\}$
+        (trang $4$ được truy cập lại ngay sau khi xóa cờ) và truy vấn
+        rỗng; xác nhận các trang cũ về $0$ và trang $4$ bật lại $1$ nhờ
+        \code{sfence\_vma()}. \\
+        \textbf{TC4} & Các trường hợp biên &
+        Kiểm tra \code{len = 0}, \code{len = 1}, biên bit $0$ và $31$
+        (\code{0x80000001}), truy xuất đủ $32/32$ trang
+        (\code{0xffffffff}), địa chỉ lệch trang (\code{buf + 371}), và dải
+        đi qua $4$ trang đã thu hồi bằng \code{sbrk(-4 * PGSIZE)} mà không
+        cấp phát thêm bảng trang. \\
+        \textbf{TC5} & Đầu vào không hợp lệ &
+        Truyền $7$ trường hợp lỗi: \code{len = -1}, \code{len = 33},
+        \code{base >= MAXVA}, giá trị biên gây tràn phép cộng $64$ bit
+        (\code{0xfffffffffffff000}), con trỏ \code{mask} ngoài không gian
+        ảo hoặc trỏ vào vùng chỉ đọc (\code{USYSCALL}, phân đoạn
+        \texttt{text}); tất cả đều trả về $-1$ an toàn. \\
+        \textbf{TC6} & Kiểm thử ngẫu nhiên &
+        Thực hiện $50$ vòng truy vấn sinh giả ngẫu nhiên với
+        \code{len} $\in [1, 32]$, tác động đọc hoặc ghi theo mặt nạ mẫu
+        cho trước và đối chiếu kết quả khớp $50/50$ vòng. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Các kịch bản kiểm thử tự động trong
+    \texttt{user/pgaccesstest.c}}
+    \label{tab:pgaccess_checks}
+\end{table}
+
+Khi thực thi \texttt{pgaccesstest} trên QEMU
+(Hình~\ref{fig:pgaccess_qemu}), cả $6$ nhóm kịch bản kiểm thử đều vượt
+qua (đồng thời chương trình \texttt{pgtbltest} cũng cho kết quả đạt trên
+mọi hạng mục). Ngoài ra, nhóm đã chạy bộ kiểm thử hồi quy toàn hệ thống
+\texttt{usertests -q} của xv6 và đạt kết quả \code{ALL TESTS PASSED}
+(Hình~\ref{fig:usertests_qemu}), khẳng định vòng đời cấp phát và thu
+hồi \code{USYSCALL} cũng như cơ chế \code{pgaccess()} tương thích ổn
+định với các bài kiểm tra cạn kiệt bộ nhớ và lỗi trang của hệ điều hành.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/pgaccesstest-qemu.png}
+    \caption{Kết quả chạy bộ kiểm thử \texttt{pgaccesstest} trên QEMU}
+    \label{fig:pgaccess_qemu}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=7.8cm,keepaspectratio]{images/usertests-start.png}
+        \caption{Khởi chạy các bài kiểm tra đầu tiên}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=7.8cm,keepaspectratio]{images/usertests-end.png}
+        \caption{Các bài kiểm tra bộ nhớ ảo cuối và kết quả đạt}
+    \end{subfigure}
+    \caption{Kết quả kiểm thử hồi quy toàn hệ thống với \texttt{usertests -q} trên QEMU}
+    \label{fig:usertests_qemu}
+\end{figure}

@@ -152,7 +152,7 @@ memcpy(void *dst, const void *src, uint n)
 
 int
 ugetpid(void){
-  //Truy cập địa chỉ USYSCALL 
+  //Truy cập địa chỉ USYSCALL
   struct usyscall *u = (struct usyscall *)USYSCALL;
   return u->pid;
 }
