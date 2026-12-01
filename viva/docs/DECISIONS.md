@@ -36,6 +36,11 @@ Version 1.0 — design baseline. `Accepted` means explicitly aligned in the brai
 - **D27 (Accepted)**: Async operation contract uses HTTP `202 Accepted` + `OperationView` polling (`GET /api/v1/operations/{id}`) for LLM/import tasks, and synchronous HTTP `200 OK` for pure session state transitions (`create`, `assistance`, `skip`, `end`).
 - **D28 (Accepted)**: SQLite migrations via versioned `.sql` files (`backend/app/storage/migrations/`), `PRAGMA foreign_keys = ON`, `WAL`, `busy_timeout = 5000`. API key stored in `viva/data/.credentials.json` (`0600`) or env vars, never SQLite.
 - **D29 (Accepted)**: Support safe local Git commit-range import (`POST /api/v1/labs/import-git`) for parent `xv6-labs-2024` commits (`lab01: 79e8024..4e029f2`, `lab02: 4e029f2..71ced26`, `lab03: 71ced26..7a1d026`) alongside multipart ZIP/patch upload.
+- **D30 (Accepted)**: Code Lab sandbox (`ScreenId = "codelab"`) — LeetCode problem pane + VS Code multi-file IDE + interactive `make qemu` terminal + automated QEMU grader:
+  - Mutable coding workspaces are strictly isolated inside `viva/data/workspaces/<slug>/` (`current/` + immutable stripped `.base/`) and temporary grading happens inside `viva/data/staging/grade_<uuid>/`. Parent repo (`cfg.repo_root`) is only read via `git archive`/`git show` and never modified; Knowledge snapshots (`viva/data/labs/*/snapshots/*`) and AI tutor read-only tools remain strictly read-only.
+  - Selecting an exercise initializes its workspace with the target exercise's solution stripped so the learner must implement it from scratch across the relevant xv6 source files (`Makefile`, `user/*`, `kernel/*`).
+  - Loopback `Host` and `Origin` checks apply to both HTTP state-changing routes and WebSocket `/api/v1/codelab/ws/qemu/{slug}`.
+  - Every `make` and `qemu-system-riscv64` subprocess is launched in its own process group (`start_new_session=True`) with strict wall-clock timeouts and guaranteed `os.killpg(..., SIGKILL)` cleanup on disconnect, stop, or grading completion so runaway code never leaks QEMU processes.
 
 ## Open items before full implementation validation
 

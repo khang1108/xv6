@@ -1,26 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DiffEditor, Editor, loader } from "@monaco-editor/react";
+import { DiffEditor, Editor } from "@monaco-editor/react";
 import * as monaco from "monaco-editor";
-import editorWorker from "monaco-editor/esm/vs/editor/editor.worker?worker";
 import { AlertTriangle, FileCode2, GitCompare } from "lucide-react";
 import type { DiffFileView, SourceResponse } from "../api/types";
 import { ProvenanceBadge } from "./EvidenceChip";
-
-let monacoConfigured = false;
-function ensureLocalMonacoConfigured() {
-  if (monacoConfigured || typeof window === "undefined") return;
-  if (typeof navigator !== "undefined" && navigator.userAgent.toLowerCase().includes("jsdom")) return;
-  const g = self as unknown as { MonacoEnvironment?: { getWorker: () => Worker } };
-  if (!g.MonacoEnvironment) {
-    g.MonacoEnvironment = {
-      getWorker() {
-        return new editorWorker();
-      },
-    };
-  }
-  loader.config({ monaco });
-  monacoConfigured = true;
-}
+import { detectLanguage, ensureLocalMonacoConfigured, isJsdomEnv } from "./monacoSetup";
 
 interface MonacoCodeViewerProps {
   source: SourceResponse | null;
@@ -33,17 +17,6 @@ interface MonacoCodeViewerProps {
   height?: string;
 }
 
-function detectLanguage(path: string | undefined): string {
-  if (!path) return "plaintext";
-  const low = path.toLowerCase();
-  if (low.endsWith(".c") || low.endsWith(".h")) return "c";
-  if (low.endsWith(".py")) return "python";
-  if (low.endsWith(".pl")) return "perl";
-  if (low.endsWith(".sh")) return "shell";
-  if (low.endsWith("makefile")) return "makefile";
-  return "plaintext";
-}
-
 export function MonacoCodeViewer({
   source,
   diffFile,
@@ -54,8 +27,7 @@ export function MonacoCodeViewer({
   highlightEnd,
   height = "460px",
 }: MonacoCodeViewerProps) {
-  const isJsdom =
-    typeof navigator !== "undefined" && navigator.userAgent.toLowerCase().includes("jsdom");
+  const isJsdom = isJsdomEnv();
   if (!isJsdom) {
     ensureLocalMonacoConfigured();
   }

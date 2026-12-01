@@ -5,6 +5,8 @@ import type {
   DiffResponse,
   ErrorDetail,
   EvidenceDetail,
+  ExerciseDetail,
+  ExerciseSummary,
   FileEntry,
   GitImportRequest,
   HealthResponse,
@@ -21,7 +23,12 @@ import type {
   SettingsView,
   SnapshotSummary,
   SourceResponse,
+  SubmissionSummary,
+  SubmitGradeResponse,
   TopicSummary,
+  WorkspaceBuildResponse,
+  WorkspaceFileContentResponse,
+  WorkspaceTreeResponse,
 } from "./types";
 
 export class ApiClientError extends Error {
@@ -324,4 +331,66 @@ export const api = {
     return apiFetch<HistoryListResponse>(`/history${s ? `?${s}` : ""}`);
   },
   getHistoryReview: (sessionId: string) => apiFetch<ReviewView>(`/history/${sessionId}`),
+
+  // Code Lab endpoints
+  listExercises: () => apiFetch<ExerciseSummary[]>("/codelab/exercises"),
+  getExercise: (slug: string) => apiFetch<ExerciseDetail>(`/codelab/exercises/${encodeURIComponent(slug)}`),
+  initWorkspace: (slug: string) =>
+    apiFetch<WorkspaceTreeResponse>(`/codelab/workspaces/${encodeURIComponent(slug)}/init`, {
+      method: "POST",
+    }),
+  resetWorkspace: (slug: string) =>
+    apiFetch<WorkspaceTreeResponse>(`/codelab/workspaces/${encodeURIComponent(slug)}/reset`, {
+      method: "POST",
+    }),
+  getWorkspaceTree: (slug: string) =>
+    apiFetch<WorkspaceTreeResponse>(`/codelab/workspaces/${encodeURIComponent(slug)}/tree`),
+  readWorkspaceFile: (slug: string, path: string) =>
+    apiFetch<WorkspaceFileContentResponse>(
+      `/codelab/workspaces/${encodeURIComponent(slug)}/file?path=${encodeURIComponent(path)}`
+    ),
+  writeWorkspaceFile: (slug: string, path: string, content: string) =>
+    apiFetch<WorkspaceFileContentResponse>(`/codelab/workspaces/${encodeURIComponent(slug)}/file`, {
+      method: "PUT",
+      body: JSON.stringify({ path, content }),
+    }),
+  createWorkspaceEntry: (slug: string, path: string, content = "", isDir = false) =>
+    apiFetch<WorkspaceTreeResponse>(`/codelab/workspaces/${encodeURIComponent(slug)}/file`, {
+      method: "POST",
+      body: JSON.stringify({ path, content, is_dir: isDir }),
+    }),
+  renameWorkspaceEntry: (slug: string, oldPath: string, newPath: string) =>
+    apiFetch<WorkspaceTreeResponse>(`/codelab/workspaces/${encodeURIComponent(slug)}/rename`, {
+      method: "POST",
+      body: JSON.stringify({ old_path: oldPath, new_path: newPath }),
+    }),
+  deleteWorkspaceEntry: (slug: string, path: string) =>
+    apiFetch<WorkspaceTreeResponse>(
+      `/codelab/workspaces/${encodeURIComponent(slug)}/file?path=${encodeURIComponent(path)}`,
+      { method: "DELETE" }
+    ),
+  revertWorkspaceFile: (slug: string, path: string) =>
+    apiFetch<WorkspaceTreeResponse>(
+      `/codelab/workspaces/${encodeURIComponent(slug)}/revert?path=${encodeURIComponent(path)}`,
+      { method: "POST" }
+    ),
+  buildWorkspace: (slug: string) =>
+    apiFetch<WorkspaceBuildResponse>(`/codelab/workspaces/${encodeURIComponent(slug)}/build`, {
+      method: "POST",
+    }),
+  stopWorkspaceQemu: (slug: string) =>
+    apiFetch<{ stopped: boolean }>(`/codelab/workspaces/${encodeURIComponent(slug)}/qemu/stop`, {
+      method: "POST",
+    }),
+  submitWorkspace: (slug: string) =>
+    apiFetch<SubmitGradeResponse>(`/codelab/workspaces/${encodeURIComponent(slug)}/submit`, {
+      method: "POST",
+    }),
+  listWorkspaceSubmissions: (slug: string) =>
+    apiFetch<SubmissionSummary[]>(`/codelab/workspaces/${encodeURIComponent(slug)}/submissions`),
 };
+
+export function getQemuWsUrl(slug: string): string {
+  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${proto}//${window.location.host}/api/v1/codelab/ws/qemu/${encodeURIComponent(slug)}`;
+}

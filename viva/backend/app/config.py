@@ -23,6 +23,7 @@ class AppConfig:
     credentials_path: Path = field(init=False)
     staging_dir: Path = field(init=False)
     labs_dir: Path = field(init=False)
+    workspaces_dir: Path = field(init=False)
     prompts_dir: Path = field(init=False)
     frontend_dist_dir: Path = field(init=False)
 
@@ -67,6 +68,7 @@ class AppConfig:
         cfg.credentials_path = cfg.data_dir / ".credentials.json"
         cfg.staging_dir = cfg.data_dir / "staging"
         cfg.labs_dir = cfg.data_dir / "labs"
+        cfg.workspaces_dir = cfg.data_dir / "workspaces"
         cfg.prompts_dir = Path(__file__).resolve().parent / "prompts"
         cfg.frontend_dist_dir = cfg.viva_root / "frontend" / "dist"
         cfg.host = os.environ.get("OS_VIVA_HOST", "127.0.0.1")
@@ -82,12 +84,14 @@ class AppConfig:
             self.credentials_path = self.data_dir / ".credentials.json"
             self.staging_dir = self.data_dir / "staging"
             self.labs_dir = self.data_dir / "labs"
+            self.workspaces_dir = self.data_dir / "workspaces"
             self.prompts_dir = Path(__file__).resolve().parent / "prompts"
             self.frontend_dist_dir = self.viva_root / "frontend" / "dist"
 
     def ensure_dirs(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.staging_dir.mkdir(parents=True, exist_ok=True)
+        self.workspaces_dir.mkdir(parents=True, exist_ok=True)
         for lab_id in ("lab01", "lab02", "lab03"):
             (self.labs_dir / lab_id / "snapshots").mkdir(parents=True, exist_ok=True)
 

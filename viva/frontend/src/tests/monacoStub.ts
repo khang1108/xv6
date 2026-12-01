@@ -6,4 +6,6 @@ export const Range = class {
     public endColumn: number
   ) {}
 };
-export default {};
+export const KeyMod = { CtrlCmd: 2048 };
+export const KeyCode = { KeyS: 49 };
+export default { Range, KeyMod, KeyCode };

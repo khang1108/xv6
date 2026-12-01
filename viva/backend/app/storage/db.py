@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
 
-CURRENT_SCHEMA_VERSION = "0001_initial"
+CURRENT_SCHEMA_VERSION = "0002_codelab_submissions"
 _MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
 
 

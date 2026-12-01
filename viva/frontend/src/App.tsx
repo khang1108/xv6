@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "./api/client";
 import type { HealthResponse } from "./api/types";
 import { AppShell, type ScreenId } from "./components/AppShell";
+import { CodeLabPage } from "./features/codelab/CodeLabPage";
 import { KnowledgePage } from "./features/knowledge/KnowledgePage";
 import { MockVivaPage } from "./features/mock-viva/MockVivaPage";
 import { PracticePage } from "./features/practice/PracticePage";
@@ -49,6 +50,7 @@ export function App() {
           onNavigateKnowledge={() => setScreen("knowledge")}
         />
       )}
+      {screen === "codelab" && <CodeLabPage />}
       {screen === "mock" && (
         <MockVivaPage
           health={health}

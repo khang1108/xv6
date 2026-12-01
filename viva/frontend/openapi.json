@@ -1786,6 +1786,681 @@
           }
         }
       }
+    },
+    "/api/v1/codelab/exercises": {
+      "get": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "List Exercises",
+        "operationId": "list_exercises_api_v1_codelab_exercises_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Exercises Api V1 Codelab Exercises Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/codelab/exercises/{slug}": {
+      "get": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Get Exercise",
+        "operationId": "get_exercise_api_v1_codelab_exercises__slug__get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/codelab/workspaces/{slug}/init": {
+      "post": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Init Workspace",
+        "operationId": "init_workspace_api_v1_codelab_workspaces__slug__init_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceTreeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/codelab/workspaces/{slug}/reset": {
+      "post": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Reset Workspace",
+        "operationId": "reset_workspace_api_v1_codelab_workspaces__slug__reset_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceTreeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/codelab/workspaces/{slug}/tree": {
+      "get": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Get Workspace Tree",
+        "operationId": "get_workspace_tree_api_v1_codelab_workspaces__slug__tree_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceTreeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/codelab/workspaces/{slug}/file": {
+      "get": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Read Workspace File",
+        "operationId": "read_workspace_file_api_v1_codelab_workspaces__slug__file_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Path"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceFileContentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Write Workspace File",
+        "operationId": "write_workspace_file_api_v1_codelab_workspaces__slug__file_put",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileWriteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceFileContentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Create Workspace Entry",
+        "operationId": "create_workspace_entry_api_v1_codelab_workspaces__slug__file_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceTreeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Delete Workspace Entry",
+        "operationId": "delete_workspace_entry_api_v1_codelab_workspaces__slug__file_delete",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Path"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceTreeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/codelab/workspaces/{slug}/rename": {
+      "post": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Rename Workspace Entry",
+        "operationId": "rename_workspace_entry_api_v1_codelab_workspaces__slug__rename_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileRenameRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceTreeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/codelab/workspaces/{slug}/revert": {
+      "post": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Revert Workspace File",
+        "operationId": "revert_workspace_file_api_v1_codelab_workspaces__slug__revert_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Path"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceTreeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/codelab/workspaces/{slug}/build": {
+      "post": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Build Workspace",
+        "operationId": "build_workspace_api_v1_codelab_workspaces__slug__build_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceBuildResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/codelab/workspaces/{slug}/qemu/stop": {
+      "post": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Stop Workspace Qemu",
+        "operationId": "stop_workspace_qemu_api_v1_codelab_workspaces__slug__qemu_stop_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Stop Workspace Qemu Api V1 Codelab Workspaces  Slug  Qemu Stop Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/codelab/workspaces/{slug}/submit": {
+      "post": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "Submit Workspace Solution",
+        "operationId": "submit_workspace_solution_api_v1_codelab_workspaces__slug__submit_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitGradeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/codelab/workspaces/{slug}/submissions": {
+      "get": {
+        "tags": [
+          "codelab"
+        ],
+        "summary": "List Workspace Submissions",
+        "operationId": "list_workspace_submissions_api_v1_codelab_workspaces__slug__submissions_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubmissionSummary"
+                  },
+                  "title": "Response List Workspace Submissions Api V1 Codelab Workspaces  Slug  Submissions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2046,6 +2721,43 @@
           "lab_id"
         ],
         "title": "Body_import_lab_multipart_api_v1_labs_import_post"
+      },
+      "BuildDiagnostic": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "line": {
+            "type": "integer",
+            "title": "Line"
+          },
+          "column": {
+            "type": "integer",
+            "title": "Column"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "title": "Severity"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "line",
+          "column",
+          "severity",
+          "message"
+        ],
+        "title": "BuildDiagnostic"
       },
       "ConnectionTestRequest": {
         "properties": {
@@ -2562,6 +3274,227 @@
         ],
         "title": "EvidenceDetail"
       },
+      "ExerciseDetail": {
+        "properties": {
+          "topic_id": {
+            "type": "string",
+            "title": "Topic Id"
+          },
+          "lab_id": {
+            "type": "string",
+            "title": "Lab Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "Easy",
+              "Medium",
+              "Hard"
+            ],
+            "title": "Difficulty"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "workspace_initialized": {
+            "type": "boolean",
+            "title": "Workspace Initialized"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "attempted",
+              "solved"
+            ],
+            "title": "Status"
+          },
+          "last_submission": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubmissionSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description_md": {
+            "type": "string",
+            "title": "Description Md"
+          },
+          "requirements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requirements"
+          },
+          "file_hints": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "File Hints"
+          },
+          "default_open_files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Default Open Files"
+          },
+          "sample_commands": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sample Commands"
+          },
+          "starter_template_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starter Template Path"
+          },
+          "starter_template_content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starter Template Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic_id",
+          "lab_id",
+          "slug",
+          "title",
+          "difficulty",
+          "summary",
+          "workspace_initialized",
+          "status",
+          "description_md",
+          "requirements",
+          "file_hints",
+          "default_open_files",
+          "sample_commands"
+        ],
+        "title": "ExerciseDetail"
+      },
+      "ExerciseSummary": {
+        "properties": {
+          "topic_id": {
+            "type": "string",
+            "title": "Topic Id"
+          },
+          "lab_id": {
+            "type": "string",
+            "title": "Lab Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "Easy",
+              "Medium",
+              "Hard"
+            ],
+            "title": "Difficulty"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "workspace_initialized": {
+            "type": "boolean",
+            "title": "Workspace Initialized"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "attempted",
+              "solved"
+            ],
+            "title": "Status"
+          },
+          "last_submission": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubmissionSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic_id",
+          "lab_id",
+          "slug",
+          "title",
+          "difficulty",
+          "summary",
+          "workspace_initialized",
+          "status"
+        ],
+        "title": "ExerciseSummary"
+      },
+      "FileCreateRequest": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Path"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 1048576,
+            "title": "Content",
+            "default": ""
+          },
+          "is_dir": {
+            "type": "boolean",
+            "title": "Is Dir",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "title": "FileCreateRequest"
+      },
       "FileEntry": {
         "properties": {
           "path": {
@@ -2614,6 +3547,49 @@
           "provenance_status"
         ],
         "title": "FileEntry"
+      },
+      "FileRenameRequest": {
+        "properties": {
+          "old_path": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Old Path"
+          },
+          "new_path": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "New Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "old_path",
+          "new_path"
+        ],
+        "title": "FileRenameRequest"
+      },
+      "FileWriteRequest": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Path"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 1048576,
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "content"
+        ],
+        "title": "FileWriteRequest"
       },
       "GitImportRequest": {
         "properties": {
@@ -4293,7 +5269,7 @@
           "remote_privacy_notice": {
             "type": "string",
             "title": "Remote Privacy Notice",
-            "default": "Lưu ý: Ứng dụng chạy giao diện cục bộ, nhưng khi sử dụng provider từ xa, đoạn mã nguồn liên quan, đề bài và câu trả lời sẽ được gửi tới provider đã cấu hình."
+            "default": "L\u01b0u \u00fd: \u1ee8ng d\u1ee5ng ch\u1ea1y giao di\u1ec7n c\u1ee5c b\u1ed9, nh\u01b0ng khi s\u1eed d\u1ee5ng provider t\u1eeb xa, \u0111o\u1ea1n m\u00e3 ngu\u1ed3n li\u00ean quan, \u0111\u1ec1 b\u00e0i v\u00e0 c\u00e2u tr\u1ea3 l\u1eddi s\u1ebd \u0111\u01b0\u1ee3c g\u1eedi t\u1edbi provider \u0111\u00e3 c\u1ea5u h\u00ecnh."
           }
         },
         "type": "object",
@@ -4688,6 +5664,122 @@
         ],
         "title": "SpecRef"
       },
+      "SubmissionSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "passed_all": {
+            "type": "boolean",
+            "title": "Passed All"
+          },
+          "passed_count": {
+            "type": "integer",
+            "title": "Passed Count"
+          },
+          "total_count": {
+            "type": "integer",
+            "title": "Total Count"
+          },
+          "compile_ok": {
+            "type": "boolean",
+            "title": "Compile Ok"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "passed_all",
+          "passed_count",
+          "total_count",
+          "compile_ok",
+          "duration_ms",
+          "created_at"
+        ],
+        "title": "SubmissionSummary"
+      },
+      "SubmitGradeResponse": {
+        "properties": {
+          "submission_id": {
+            "type": "string",
+            "title": "Submission Id"
+          },
+          "topic_id": {
+            "type": "string",
+            "title": "Topic Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "compile_ok": {
+            "type": "boolean",
+            "title": "Compile Ok"
+          },
+          "compile_output": {
+            "type": "string",
+            "title": "Compile Output"
+          },
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/BuildDiagnostic"
+            },
+            "type": "array",
+            "title": "Diagnostics"
+          },
+          "passed_all": {
+            "type": "boolean",
+            "title": "Passed All"
+          },
+          "passed_count": {
+            "type": "integer",
+            "title": "Passed Count"
+          },
+          "total_count": {
+            "type": "integer",
+            "title": "Total Count"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/TestCaseResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "total_duration_ms": {
+            "type": "integer",
+            "title": "Total Duration Ms"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "submission_id",
+          "topic_id",
+          "slug",
+          "compile_ok",
+          "compile_output",
+          "passed_all",
+          "passed_count",
+          "total_count",
+          "results",
+          "total_duration_ms",
+          "created_at"
+        ],
+        "title": "SubmitGradeResponse"
+      },
       "SymbolEntry": {
         "properties": {
           "id": {
@@ -4741,6 +5833,49 @@
           "provenance_status"
         ],
         "title": "SymbolEntry"
+      },
+      "TestCaseResult": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "expected": {
+            "type": "string",
+            "title": "Expected"
+          },
+          "actual": {
+            "type": "string",
+            "title": "Actual"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "default": ""
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "passed",
+          "expected",
+          "actual"
+        ],
+        "title": "TestCaseResult"
       },
       "TopicProgressRow": {
         "properties": {
@@ -5108,7 +6243,7 @@
           "static_analysis_notice": {
             "type": "string",
             "title": "Static Analysis Notice",
-            "default": "Sơ đồ phân tích tĩnh từ mã nguồn (không phải runtime trace)."
+            "default": "S\u01a1 \u0111\u1ed3 ph\u00e2n t\u00edch t\u0129nh t\u1eeb m\u00e3 ngu\u1ed3n (kh\u00f4ng ph\u1ea3i runtime trace)."
           }
         },
         "type": "object",
@@ -5122,6 +6257,150 @@
           "edges"
         ],
         "title": "WorkflowResponse"
+      },
+      "WorkspaceBuildResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "exit_code": {
+            "type": "integer",
+            "title": "Exit Code"
+          },
+          "output": {
+            "type": "string",
+            "title": "Output"
+          },
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/BuildDiagnostic"
+            },
+            "type": "array",
+            "title": "Diagnostics"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "exit_code",
+          "output",
+          "duration_ms"
+        ],
+        "title": "WorkspaceBuildResponse"
+      },
+      "WorkspaceFileContentResponse": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "baseline_content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Content"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unchanged",
+              "modified",
+              "added"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "path",
+          "content",
+          "status"
+        ],
+        "title": "WorkspaceFileContentResponse"
+      },
+      "WorkspaceFileEntry": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "is_dir": {
+            "type": "boolean",
+            "title": "Is Dir"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unchanged",
+              "modified",
+              "added",
+              "deleted"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "is_dir",
+          "size",
+          "status"
+        ],
+        "title": "WorkspaceFileEntry"
+      },
+      "WorkspaceTreeResponse": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "initialized": {
+            "type": "boolean",
+            "title": "Initialized"
+          },
+          "qemu_running": {
+            "type": "boolean",
+            "title": "Qemu Running"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceFileEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "initialized",
+          "qemu_running",
+          "entries"
+        ],
+        "title": "WorkspaceTreeResponse"
       }
     }
   }

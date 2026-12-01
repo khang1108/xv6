@@ -549,6 +549,213 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/codelab/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Exercises */
+        get: operations["list_exercises_api_v1_codelab_exercises_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codelab/exercises/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Exercise */
+        get: operations["get_exercise_api_v1_codelab_exercises__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codelab/workspaces/{slug}/init": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Init Workspace */
+        post: operations["init_workspace_api_v1_codelab_workspaces__slug__init_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codelab/workspaces/{slug}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset Workspace */
+        post: operations["reset_workspace_api_v1_codelab_workspaces__slug__reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codelab/workspaces/{slug}/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workspace Tree */
+        get: operations["get_workspace_tree_api_v1_codelab_workspaces__slug__tree_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codelab/workspaces/{slug}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Workspace File */
+        get: operations["read_workspace_file_api_v1_codelab_workspaces__slug__file_get"];
+        /** Write Workspace File */
+        put: operations["write_workspace_file_api_v1_codelab_workspaces__slug__file_put"];
+        /** Create Workspace Entry */
+        post: operations["create_workspace_entry_api_v1_codelab_workspaces__slug__file_post"];
+        /** Delete Workspace Entry */
+        delete: operations["delete_workspace_entry_api_v1_codelab_workspaces__slug__file_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codelab/workspaces/{slug}/rename": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rename Workspace Entry */
+        post: operations["rename_workspace_entry_api_v1_codelab_workspaces__slug__rename_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codelab/workspaces/{slug}/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revert Workspace File */
+        post: operations["revert_workspace_file_api_v1_codelab_workspaces__slug__revert_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codelab/workspaces/{slug}/build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build Workspace */
+        post: operations["build_workspace_api_v1_codelab_workspaces__slug__build_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codelab/workspaces/{slug}/qemu/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop Workspace Qemu */
+        post: operations["stop_workspace_qemu_api_v1_codelab_workspaces__slug__qemu_stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codelab/workspaces/{slug}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Workspace Solution */
+        post: operations["submit_workspace_solution_api_v1_codelab_workspaces__slug__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codelab/workspaces/{slug}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Workspace Submissions */
+        get: operations["list_workspace_submissions_api_v1_codelab_workspaces__slug__submissions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -613,6 +820,22 @@ export interface components {
             selected_patch_path?: string | null;
             /** Baseline Commit */
             baseline_commit?: string | null;
+        };
+        /** BuildDiagnostic */
+        BuildDiagnostic: {
+            /** Path */
+            path: string;
+            /** Line */
+            line: number;
+            /** Column */
+            column: number;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "error" | "warning";
+            /** Message */
+            message: string;
         };
         /** ConnectionTestRequest */
         ConnectionTestRequest: {
@@ -796,6 +1019,87 @@ export interface components {
             /** Excerpt */
             excerpt: string;
         };
+        /** ExerciseDetail */
+        ExerciseDetail: {
+            /** Topic Id */
+            topic_id: string;
+            /** Lab Id */
+            lab_id: string;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "Easy" | "Medium" | "Hard";
+            /** Summary */
+            summary: string;
+            /** Workspace Initialized */
+            workspace_initialized: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "todo" | "attempted" | "solved";
+            last_submission?: components["schemas"]["SubmissionSummary"] | null;
+            /** Description Md */
+            description_md: string;
+            /** Requirements */
+            requirements: string[];
+            /** File Hints */
+            file_hints: string[];
+            /** Default Open Files */
+            default_open_files: string[];
+            /** Sample Commands */
+            sample_commands: string[];
+            /** Starter Template Path */
+            starter_template_path?: string | null;
+            /** Starter Template Content */
+            starter_template_content?: string | null;
+        };
+        /** ExerciseSummary */
+        ExerciseSummary: {
+            /** Topic Id */
+            topic_id: string;
+            /** Lab Id */
+            lab_id: string;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "Easy" | "Medium" | "Hard";
+            /** Summary */
+            summary: string;
+            /** Workspace Initialized */
+            workspace_initialized: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "todo" | "attempted" | "solved";
+            last_submission?: components["schemas"]["SubmissionSummary"] | null;
+        };
+        /** FileCreateRequest */
+        FileCreateRequest: {
+            /** Path */
+            path: string;
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /**
+             * Is Dir
+             * @default false
+             */
+            is_dir: boolean;
+        };
         /** FileEntry */
         FileEntry: {
             /** Path */
@@ -822,6 +1126,20 @@ export interface components {
              * @default 0
              */
             symbol_count: number;
+        };
+        /** FileRenameRequest */
+        FileRenameRequest: {
+            /** Old Path */
+            old_path: string;
+            /** New Path */
+            new_path: string;
+        };
+        /** FileWriteRequest */
+        FileWriteRequest: {
+            /** Path */
+            path: string;
+            /** Content */
+            content: string;
         };
         /** GitImportRequest */
         GitImportRequest: {
@@ -1623,6 +1941,50 @@ export interface components {
             /** Locator */
             locator: string;
         };
+        /** SubmissionSummary */
+        SubmissionSummary: {
+            /** Id */
+            id: string;
+            /** Passed All */
+            passed_all: boolean;
+            /** Passed Count */
+            passed_count: number;
+            /** Total Count */
+            total_count: number;
+            /** Compile Ok */
+            compile_ok: boolean;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Created At */
+            created_at: string;
+        };
+        /** SubmitGradeResponse */
+        SubmitGradeResponse: {
+            /** Submission Id */
+            submission_id: string;
+            /** Topic Id */
+            topic_id: string;
+            /** Slug */
+            slug: string;
+            /** Compile Ok */
+            compile_ok: boolean;
+            /** Compile Output */
+            compile_output: string;
+            /** Diagnostics */
+            diagnostics?: components["schemas"]["BuildDiagnostic"][];
+            /** Passed All */
+            passed_all: boolean;
+            /** Passed Count */
+            passed_count: number;
+            /** Total Count */
+            total_count: number;
+            /** Results */
+            results: components["schemas"]["TestCaseResult"][];
+            /** Total Duration Ms */
+            total_duration_ms: number;
+            /** Created At */
+            created_at: string;
+        };
         /** SymbolEntry */
         SymbolEntry: {
             /** Id */
@@ -1645,6 +2007,29 @@ export interface components {
              * @enum {string}
              */
             provenance_status: "verified_baseline" | "patch_supported" | "unknown";
+        };
+        /** TestCaseResult */
+        TestCaseResult: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Passed */
+            passed: boolean;
+            /** Expected */
+            expected: string;
+            /** Actual */
+            actual: string;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /**
+             * Duration Ms
+             * @default 0
+             */
+            duration_ms: number;
         };
         /** TopicProgressRow */
         TopicProgressRow: {
@@ -1792,6 +2177,60 @@ export interface components {
              * @default Sơ đồ phân tích tĩnh từ mã nguồn (không phải runtime trace).
              */
             static_analysis_notice: string;
+        };
+        /** WorkspaceBuildResponse */
+        WorkspaceBuildResponse: {
+            /** Ok */
+            ok: boolean;
+            /** Exit Code */
+            exit_code: number;
+            /** Output */
+            output: string;
+            /** Diagnostics */
+            diagnostics?: components["schemas"]["BuildDiagnostic"][];
+            /** Duration Ms */
+            duration_ms: number;
+        };
+        /** WorkspaceFileContentResponse */
+        WorkspaceFileContentResponse: {
+            /** Slug */
+            slug: string;
+            /** Path */
+            path: string;
+            /** Content */
+            content: string;
+            /** Baseline Content */
+            baseline_content?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "unchanged" | "modified" | "added";
+        };
+        /** WorkspaceFileEntry */
+        WorkspaceFileEntry: {
+            /** Path */
+            path: string;
+            /** Is Dir */
+            is_dir: boolean;
+            /** Size */
+            size: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "unchanged" | "modified" | "added" | "deleted";
+        };
+        /** WorkspaceTreeResponse */
+        WorkspaceTreeResponse: {
+            /** Slug */
+            slug: string;
+            /** Initialized */
+            initialized: boolean;
+            /** Qemu Running */
+            qemu_running: boolean;
+            /** Entries */
+            entries: components["schemas"]["WorkspaceFileEntry"][];
         };
     };
     responses: never;
@@ -2861,6 +3300,480 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OperationView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_exercises_api_v1_codelab_exercises_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseSummary"][];
+                };
+            };
+        };
+    };
+    get_exercise_api_v1_codelab_exercises__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    init_workspace_api_v1_codelab_workspaces__slug__init_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceTreeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_workspace_api_v1_codelab_workspaces__slug__reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceTreeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_workspace_tree_api_v1_codelab_workspaces__slug__tree_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceTreeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_workspace_file_api_v1_codelab_workspaces__slug__file_get: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceFileContentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_workspace_file_api_v1_codelab_workspaces__slug__file_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceFileContentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_workspace_entry_api_v1_codelab_workspaces__slug__file_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceTreeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_workspace_entry_api_v1_codelab_workspaces__slug__file_delete: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceTreeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_workspace_entry_api_v1_codelab_workspaces__slug__rename_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileRenameRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceTreeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revert_workspace_file_api_v1_codelab_workspaces__slug__revert_post: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceTreeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    build_workspace_api_v1_codelab_workspaces__slug__build_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceBuildResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_workspace_qemu_api_v1_codelab_workspaces__slug__qemu_stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_workspace_solution_api_v1_codelab_workspaces__slug__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmitGradeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_workspace_submissions_api_v1_codelab_workspaces__slug__submissions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionSummary"][];
                 };
             };
             /** @description Validation Error */

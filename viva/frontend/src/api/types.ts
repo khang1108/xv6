@@ -481,3 +481,104 @@ export interface HistoryListResponse {
   items: SessionHistoryItem[];
   next_cursor?: string | null;
 }
+
+// -------- Code Lab --------
+
+export type CodeLabDifficulty = "Easy" | "Medium" | "Hard";
+export type ExerciseSolveStatus = "todo" | "attempted" | "solved";
+export type WorkspaceFileStatus = "unchanged" | "modified" | "added" | "deleted";
+
+export interface SubmissionSummary {
+  id: string;
+  passed_all: boolean;
+  passed_count: number;
+  total_count: number;
+  compile_ok: boolean;
+  duration_ms: number;
+  created_at: string;
+}
+
+export interface ExerciseSummary {
+  topic_id: string;
+  lab_id: string;
+  slug: string;
+  title: string;
+  difficulty: CodeLabDifficulty;
+  summary: string;
+  workspace_initialized: boolean;
+  status: ExerciseSolveStatus;
+  last_submission?: SubmissionSummary | null;
+}
+
+export interface ExerciseDetail extends ExerciseSummary {
+  description_md: string;
+  requirements: string[];
+  file_hints: string[];
+  default_open_files: string[];
+  sample_commands: string[];
+  starter_template_path?: string | null;
+  starter_template_content?: string | null;
+}
+
+export interface WorkspaceFileEntry {
+  path: string;
+  is_dir: boolean;
+  size: number;
+  status: WorkspaceFileStatus;
+}
+
+export interface WorkspaceTreeResponse {
+  slug: string;
+  initialized: boolean;
+  qemu_running: boolean;
+  entries: WorkspaceFileEntry[];
+}
+
+export interface WorkspaceFileContentResponse {
+  slug: string;
+  path: string;
+  content: string;
+  baseline_content?: string | null;
+  status: "unchanged" | "modified" | "added";
+}
+
+export interface BuildDiagnostic {
+  path: string;
+  line: number;
+  column: number;
+  severity: "error" | "warning";
+  message: string;
+}
+
+export interface WorkspaceBuildResponse {
+  ok: boolean;
+  exit_code: number;
+  output: string;
+  diagnostics: BuildDiagnostic[];
+  duration_ms: number;
+}
+
+export interface TestCaseResult {
+  id: string;
+  name: string;
+  passed: boolean;
+  expected: string;
+  actual: string;
+  detail: string;
+  duration_ms: number;
+}
+
+export interface SubmitGradeResponse {
+  submission_id: string;
+  topic_id: string;
+  slug: string;
+  compile_ok: boolean;
+  compile_output: string;
+  diagnostics: BuildDiagnostic[];
+  passed_all: boolean;
+  passed_count: number;
+  total_count: number;
+  results: TestCaseResult[];
+  total_duration_ms: number;
+  created_at: string;
+}

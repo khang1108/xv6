@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   BookOpen,
   BarChart3,
+  Code2,
   GraduationCap,
   Menu,
   MessageSquare,
@@ -10,7 +11,7 @@ import {
 } from "lucide-react";
 import type { HealthResponse } from "../api/types";
 
-export type ScreenId = "practice" | "mock" | "knowledge" | "progress" | "settings";
+export type ScreenId = "practice" | "codelab" | "mock" | "knowledge" | "progress" | "settings";
 
 interface AppShellProps {
   activeScreen: ScreenId;
@@ -21,6 +22,7 @@ interface AppShellProps {
 
 const NAV_ITEMS: { id: ScreenId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "practice", label: "Practice", icon: MessageSquare },
+  { id: "codelab", label: "Code Lab", icon: Code2 },
   { id: "mock", label: "Mock Viva", icon: GraduationCap },
   { id: "knowledge", label: "Knowledge", icon: BookOpen },
   { id: "progress", label: "Progress", icon: BarChart3 },

@@ -7,8 +7,9 @@
 
 ## Yêu cầu môi trường
 
-- Python `3.12` + `uv`
+- **Python `3.12` + `uv`
 - Node.js + `pnpm`
+- RISC-V / xv6 toolchain để dùng **Code Lab**: `riscv64-linux-gnu-gcc`, `qemu-system-riscv64`, `gcc`, `perl`, `make`
 
 ## Cài đặt lần đầu
 
@@ -45,6 +46,9 @@ Mở trình duyệt tại `http://127.0.0.1:8000`.
    - Nhấn **Import cả 3 Lab từ Git Workspace** để trích xuất trực tiếp đề bài trong `docs/` và các cặp commit baseline → code thật của 3 lab trong repository `xv6-labs-2024`, hoặc dùng **Upload ZIP / Patch / Spec** để nạp gói bài nộp bất kỳ.
    - Kiểm tra nhãn nguồn gốc (`verified_baseline`, `patch_supported`, `unknown`) và mở Monaco source/diff viewer hoặc sơ đồ luồng tĩnh Mermaid.
 3. Mở **Practice** để luyện thích ứng (có gợi ý 3 mức, follow-up tối đa 2 lượt, giải thích 6 lớp, dẫn chứng source) hoặc **Mock Viva** để làm 9 câu tổng hợp (`3 labs × theory/implementation/scenario`).
+4. Mở **Code Lab** để luyện code lại từng bài xv6 trong workspace cô lập (`viva/data/workspaces/<slug>/`):
+   - Chọn bài (`pingpong`, `primes`, ..., `pgaccess`): mã giải của bài đó được gỡ bỏ tự động để bạn tự triển khai lại trên nhiều tệp (`Makefile`, `user/*`, `kernel/*`) qua trình khám phá tệp + trình soạn thảo nhiều tab + xem Diff gốc.
+   - Nhấn **Build (make)** để kiểm tra lỗi biên dịch (nhảy trực tiếp tới dòng lỗi), nhấn **make qemu** để mở terminal shell xv6 tương tác, và nhấn **Submit** để hệ thống chạy bộ test tự động trên QEMU không giao diện.
 
 ## Chạy bộ kiểm thử tự động
 

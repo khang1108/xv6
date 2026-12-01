@@ -11,12 +11,15 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.router import api_router
+from app.codelab.qemu_manager import QemuSessionManager
+from app.codelab.workspace_manager import WorkspaceManager
 from app.config import AppConfig, CredentialStore
 from app.errors import register_exception_handlers
 from app.knowledge.catalog import seed_catalog
 from app.learning.orchestrator import LearningOrchestrator
 from app.security import LocalLoopbackMiddleware, SecretRedactingFilter
 from app.storage.db import Database
+from app.storage.repositories.codelab_repo import CodelabRepository
 from app.storage.repositories.knowledge_repo import KnowledgeRepository
 from app.storage.repositories.operation_repo import OperationRepository
 from app.storage.repositories.progress_repo import ProgressRepository
@@ -43,6 +46,9 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     knowledge_repo = KnowledgeRepository(db, cfg)
     progress_repo = ProgressRepository(db, knowledge_repo)
     session_repo = SessionRepository(db, knowledge_repo, operation_repo)
+    codelab_repo = CodelabRepository(db)
+    workspace_manager = WorkspaceManager(cfg)
+    qemu_manager = QemuSessionManager(workspace_manager)
     orchestrator = LearningOrchestrator(
         db=db,
         cfg=cfg,
@@ -60,6 +66,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
         operation_repo.recover_orphaned_pending_operations()
         app.state.background_tasks = set()
         yield
+        await qemu_manager.stop_active()
         # Cancel any still-running background tasks cleanly on shutdown
         for task in list(app.state.background_tasks):
             if not task.done():
@@ -81,6 +88,9 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     app.state.knowledge_repo = knowledge_repo
     app.state.progress_repo = progress_repo
     app.state.session_repo = session_repo
+    app.state.codelab_repo = codelab_repo
+    app.state.workspace_manager = workspace_manager
+    app.state.qemu_manager = qemu_manager
     app.state.orchestrator = orchestrator
     app.state.background_tasks = set()
 
