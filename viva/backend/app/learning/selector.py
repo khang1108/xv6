@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from app.knowledge.catalog import TOPICS_BY_ID
 from app.learning.policy import (
     CATEGORY_STRATEGIES,
+    COMPREHENSION_STRATEGIES,
     DIFFICULTY_LEVELS,
     WORKFLOW_STRATEGIES,
 )
@@ -164,10 +165,11 @@ class TargetSelector:
                     g_score = 0.05
                 r_score = min(1.0, _days_since(m.get("last_practiced_at")) / 7.0)
 
+            pool_strats = COMPREHENSION_STRATEGIES.get(cat, CATEGORY_STRATEGIES[cat])
             cand_strategies = (
-                tuple(s for s in CATEGORY_STRATEGIES[cat] if s in WORKFLOW_STRATEGIES) or CATEGORY_STRATEGIES[cat]
+                tuple(s for s in pool_strats if s in WORKFLOW_STRATEGIES) or pool_strats
                 if strategy_mode == "workflow"
-                else CATEGORY_STRATEGIES[cat]
+                else pool_strats
             )
             # Pick least-used strategy within this category
             best_strat = min(cand_strategies, key=lambda s: strat_counts.get(s, 0))
@@ -253,7 +255,7 @@ class TargetSelector:
 
         unused = [t for t in topics if t.id not in used_topics]
         chosen_topic = unused[0] if unused else topics[0]
-        strat_list = CATEGORY_STRATEGIES[category]
+        strat_list = COMPREHENSION_STRATEGIES.get(category, CATEGORY_STRATEGIES[category])
         strategy = strat_list[len(used_topics) % len(strat_list)]
 
         return SelectedTarget(

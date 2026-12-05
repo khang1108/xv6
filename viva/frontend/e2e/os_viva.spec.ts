@@ -159,6 +159,12 @@ test("full OS Viva local journey: settings, 3-lab git import, practice, progress
 
   for (let slot = 1; slot <= 9; slot++) {
     await expect(page.getByText(`Question ${slot} / 9`)).toBeVisible({ timeout: 15_000 });
+    if (slot === 1) {
+      // Verify read-only IDE lookup works in Mock Viva without leaking answers/hints
+      await page.getByRole("button", { name: /Mở IDE tra cứu/i }).first().click();
+      await expect(page.getByText(/IDE tra cứu mã nguồn/i)).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByLabel("Tìm kiếm mã nguồn trong IDE")).toBeVisible();
+    }
     if (slot === 3) {
       await page.getByRole("button", { name: "Bỏ qua câu này" }).click();
     } else {

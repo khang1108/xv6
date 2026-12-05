@@ -5,10 +5,12 @@ from __future__ import annotations
 import io
 import zipfile
 
+from pathlib import Path
+
 from app.config import AppConfig
 from app.knowledge.importer import ImportBundleInput, execute_snapshot_import
 from app.knowledge.retriever import SnapshotToolExecutor
-from app.learning.policy import compute_allowed_actions, compute_question_fingerprint
+from app.learning.policy import COMPREHENSION_STRATEGIES, compute_allowed_actions, compute_question_fingerprint
 from app.storage.db import Database
 from app.storage.repositories.knowledge_repo import KnowledgeRepository
 
@@ -95,3 +97,20 @@ def test_all_eight_readonly_tools_and_guards(tmp_path) -> None:
     # Call budget enforced (calls_made already 10)
     over = ex.execute("list_files", {"prefix": "user"})
     assert over["error"] == "TOOL_CALL_BUDGET_EXHAUSTED"
+
+
+def test_comprehension_first_strategies_and_prompts() -> None:
+    impl = COMPREHENSION_STRATEGIES["implementation"]
+    scen = COMPREHENSION_STRATEGIES["scenario"]
+    assert "code_fill_blank" in impl
+    assert "design_rationale" in impl
+    assert "execution_tracing" in impl
+    assert "code_location" not in impl
+    assert scen[0] == "output_prediction"
+
+    q_prompt = (
+        Path(__file__).resolve().parents[2] / "app" / "prompts" / "v1" / "question_generation.md"
+    ).read_text(encoding="utf-8")
+    assert "code_fill_blank" in q_prompt
+    assert "output_prediction" in q_prompt
+    assert "read-only IDE code explorer" in q_prompt

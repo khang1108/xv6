@@ -7,9 +7,17 @@ import re
 from typing import Literal
 
 CATEGORY_STRATEGIES: dict[str, tuple[str, ...]] = {
-    "theory": ("conceptual", "mechanism", "comparison", "misconception"),
-    "implementation": ("code_location", "code_explanation", "execution_tracing", "design_rationale"),
-    "scenario": ("what_if", "debugging", "edge_case", "output_prediction", "extension"),
+    "theory": ("mechanism", "conceptual", "comparison", "misconception"),
+    "implementation": ("code_fill_blank", "design_rationale", "execution_tracing", "code_explanation", "code_location"),
+    "scenario": ("output_prediction", "what_if", "edge_case", "debugging", "extension"),
+}
+
+# Active viva questioning aligns with practical laptop-based OS exams:
+# direct when/why understanding, concrete parameter output_prediction, and 1-2 line code_fill_blank.
+COMPREHENSION_STRATEGIES: dict[str, tuple[str, ...]] = {
+    "theory": ("mechanism", "conceptual", "comparison", "misconception"),
+    "implementation": ("code_fill_blank", "design_rationale", "execution_tracing", "code_explanation"),
+    "scenario": ("output_prediction", "what_if", "edge_case", "debugging", "extension"),
 }
 
 ALL_STRATEGIES: tuple[str, ...] = tuple(

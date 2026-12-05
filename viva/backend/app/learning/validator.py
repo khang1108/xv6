@@ -17,7 +17,8 @@ _ALLOWED_STANDARD_CALLS = frozenset({
     "getpid", "sbrk", "sleep", "uptime", "trace", "sysinfo", "ptree", "pgaccess", "ugetpid",
     "printf", "fprintf", "malloc", "free", "strlen", "strcpy", "strcmp", "memmove",
     "memset", "memcpy", "atoi", "stat", "main", "copyout", "copyin", "walk", "mappages",
-    "uvmunmap", "uvmalloc", "uvmdealloc", "kalloc", "kfree", "sfence_vma", "panic",
+    "uvmunmap", "uvmalloc", "uvmdealloc", "kalloc", "kfree", "sfence_vma", "sfence_vma_va",
+    "panic", "acquire", "release", "argint", "argaddr", "myproc", "safestrcpy",
 })
 
 

@@ -21,19 +21,21 @@ import {
 import { ApiClientError, api, pollOperation } from "../../api/client";
 import type {
   DifficultyLevel,
-  DiffFileView,
   HealthResponse,
   LabSummary,
   PracticeStrategy,
   ReviewView,
   SessionView,
   SourceRef,
-  SourceResponse,
   TopicSummary,
 } from "../../api/types";
 import { EvidenceChip } from "../../components/EvidenceChip";
-import { MonacoCodeViewer } from "../../components/MonacoCodeViewer";
+import { QuestionTextView } from "../../components/QuestionTextView";
 import { SafeMermaidDiagram } from "../../components/SafeMermaidDiagram";
+import {
+  SnapshotIdeExplorer,
+  type SnapshotIdeJump,
+} from "../../components/SnapshotIdeExplorer";
 import {
   getLastPracticeSessionId,
   saveLastPracticeSessionId,
@@ -72,10 +74,7 @@ export function PracticePage({
   // Context side panel (collapsed/concealed by default during awaiting_answer)
   const [contextOpen, setContextOpen] = useState(false);
   const [contextTab, setContextTab] = useState<"source" | "diff" | "flow">("source");
-  const [sourceView, setSourceView] = useState<SourceResponse | null>(null);
-  const [diffFile, setDiffFile] = useState<DiffFileView | null>(null);
-  const [provenanceNotice, setProvenanceNotice] = useState<string>("");
-  const [highlightRange, setHighlightRange] = useState<{ start: number; end: number } | null>(null);
+  const [ideJump, setIdeJump] = useState<SnapshotIdeJump | null>(null);
 
   const [phaseMsg, setPhaseMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -146,12 +145,6 @@ export function PracticePage({
   const handleOpenRef = useCallback(
     async (ref: SourceRef, preferredMode: "source" | "diff" = "source") => {
       if (!session) return;
-      const topicLab = ref.path.startsWith("user/") || ref.path.startsWith("kernel/")
-        ? session.active_question?.lab_id ?? "lab01"
-        : session.active_question?.lab_id ?? "lab01";
-      const labId =
-        Object.entries(session.pinned_snapshots).find(([, sid]) => sid === ref.snapshot_id)?.[0] ??
-        topicLab;
 
       if (session.state === "awaiting_answer" && !session.assistance_active?.[preferredMode]) {
         try {
@@ -162,20 +155,16 @@ export function PracticePage({
         }
       }
 
-      try {
-        const [src, df] = await Promise.all([
-          api.getSource(labId, ref.path, { snapshotId: ref.snapshot_id, side: ref.side }),
-          api.getDiff(labId, { snapshotId: ref.snapshot_id, path: ref.path }),
-        ]);
-        setSourceView(src);
-        setDiffFile(df.files[0] ?? null);
-        setProvenanceNotice(df.provenance_notice);
-        setHighlightRange({ start: ref.start_line, end: ref.end_line });
-        setContextTab(preferredMode);
-        setContextOpen(true);
-      } catch (err) {
-        setErrorMsg(err instanceof ApiClientError ? err.detail.message : "Không mở được bằng chứng nguồn.");
-      }
+      setIdeJump((prev) => ({
+        path: ref.path,
+        side: ref.side,
+        startLine: ref.start_line,
+        endLine: ref.end_line,
+        mode: preferredMode,
+        seq: (prev?.seq ?? 0) + 1,
+      }));
+      setContextTab(preferredMode);
+      setContextOpen(true);
     },
     [session]
   );
@@ -195,31 +184,6 @@ export function PracticePage({
     }
     setContextTab(tab);
     setContextOpen(true);
-
-    // Preload current question's primary lab file if nothing loaded yet
-    if (!sourceView && session.active_question) {
-      const labId = session.active_question.lab_id;
-      const snapId = session.pinned_snapshots[labId];
-      try {
-        const files = await api.listFiles(labId, { snapshotId: snapId, limit: 20 });
-        const slug = session.active_question.topic_id.split(":")[1] ?? "";
-        const targetFile =
-          files.find((f) => f.path.toLowerCase().includes(slug)) ??
-          files.find((f) => f.change_type !== "unchanged") ??
-          files[0];
-        if (targetFile) {
-          const [src, df] = await Promise.all([
-            api.getSource(labId, targetFile.path, { snapshotId: snapId, side: targetFile.side }),
-            api.getDiff(labId, { snapshotId: snapId, path: targetFile.path }),
-          ]);
-          setSourceView(src);
-          setDiffFile(df.files[0] ?? null);
-          setProvenanceNotice(df.provenance_notice);
-        }
-      } catch {
-        // ignore preview preload failure
-      }
-    }
   };
 
   const runAsyncOp = async (
@@ -296,8 +260,7 @@ export function PracticePage({
       setSession(sv);
       setReview(null);
       setContextOpen(false);
-      setSourceView(null);
-      setDiffFile(null);
+      setIdeJump(null);
       saveLastPracticeSessionId(sv.id);
       setInFlight(false);
 
@@ -341,7 +304,7 @@ export function PracticePage({
   const handleNext = () => {
     if (!session) return;
     setContextOpen(false);
-    setHighlightRange(null);
+    setIdeJump(null);
     void runAsyncOp(
       () => api.nextQuestion(session.id, session.state_version),
       "Đang sinh câu hỏi tiếp theo..."
@@ -724,7 +687,10 @@ export function PracticePage({
                     </span>
                   )}
                 </div>
-                <div className="text-sm text-slate-100 font-medium leading-relaxed">{turn.prompt_text}</div>
+                <QuestionTextView
+                  text={turn.prompt_text}
+                  className="text-sm text-slate-100 font-medium leading-relaxed"
+                />
 
                 {idx === 0 && activeQ.snippet && (
                   <pre className="rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs font-mono text-slate-200 overflow-x-auto">
@@ -734,6 +700,24 @@ export function PracticePage({
                     {activeQ.snippet.code}
                   </pre>
                 )}
+
+                {idx === 0 &&
+                  !contextOpen &&
+                  session.state === "awaiting_answer" &&
+                  (activeQ.category === "implementation" || activeQ.category === "scenario") && (
+                    <div className="rounded-lg border border-sky-500/25 bg-sky-500/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-200">
+                      <span>
+                        Bạn có thể mở IDE để tự tìm và đối chiếu mã nguồn thay vì phải nhớ thuộc lòng code.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleContextPanel("source")}
+                        className="px-2.5 py-1 rounded bg-sky-600/30 hover:bg-sky-600/45 border border-sky-400/40 text-sky-100 font-medium inline-flex items-center gap-1.5 shrink-0"
+                      >
+                        <Code2 className="w-3.5 h-3.5" /> Mở IDE tra cứu code
+                      </button>
+                    </div>
+                  )}
 
                 {turn.answer !== null && turn.answer !== undefined && (
                   <div className="rounded-lg border border-slate-700/60 bg-slate-950/70 p-3 text-sm text-slate-200">
@@ -969,9 +953,9 @@ export function PracticePage({
         )}
       </div>
 
-      {/* Right Context Panel (Collapsible) */}
+      {/* Right Context Panel (Collapsible Read-Only VS Code IDE + Flow) */}
       {contextOpen && (
-        <aside className="w-full lg:w-[460px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-800 bg-slate-900/40 p-4 flex flex-col gap-3 overflow-y-auto">
+        <aside className="w-full lg:w-[560px] xl:w-[660px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-800 bg-slate-900/40 p-4 flex flex-col gap-3 overflow-y-auto">
           <div className="flex items-center justify-between">
             <div className="flex gap-1">
               {(["source", "diff", "flow"] as const).map((tab) => (
@@ -1010,15 +994,21 @@ export function PracticePage({
               </div>
             )
           ) : (
-            <MonacoCodeViewer
-              source={sourceView}
-              diffFile={diffFile}
-              provenanceNotice={provenanceNotice}
+            <SnapshotIdeExplorer
+              labId={
+                activeQ?.lab_id ??
+                (Object.keys(session.pinned_snapshots)[0] || "lab01")
+              }
+              snapshotId={
+                session.pinned_snapshots[
+                  activeQ?.lab_id ?? (Object.keys(session.pinned_snapshots)[0] || "lab01")
+                ]
+              }
+              topicSlug={activeQ?.topic_id.split(":")[1]}
               mode={contextTab === "diff" ? "diff" : "source"}
               onModeChange={(m) => setContextTab(m)}
-              highlightStart={highlightRange?.start}
-              highlightEnd={highlightRange?.end}
-              height="520px"
+              externalJump={ideJump}
+              height="480px"
             />
           )}
         </aside>

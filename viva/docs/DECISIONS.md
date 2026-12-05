@@ -41,6 +41,12 @@ Version 1.0 — design baseline. `Accepted` means explicitly aligned in the brai
   - Selecting an exercise initializes its workspace with the target exercise's solution stripped so the learner must implement it from scratch across the relevant xv6 source files (`Makefile`, `user/*`, `kernel/*`).
   - Loopback `Host` and `Origin` checks apply to both HTTP state-changing routes and WebSocket `/api/v1/codelab/ws/qemu/{slug}`.
   - Every `make` and `qemu-system-riscv64` subprocess is launched in its own process group (`start_new_session=True`) with strict wall-clock timeouts and guaranteed `os.killpg(..., SIGKILL)` cleanup on disconnect, stop, or grading completion so runaway code never leaks QEMU processes.
+- **D31 (Accepted)**: Comprehension-first viva questioning & built-in read-only `SnapshotIdeExplorer` in Practice and Mock Viva:
+  - Prompt rules (`question_generation.md`, `answer_evaluation.md`, `shared_rules.md`) explicitly target genuine assignment & OS comprehension (design rationale, mechanism flow, what-if failure modes, resource lifecycles, trade-offs) and forbid closed-book memorization trivia (line numbers, local identifier names, syntax recall).
+  - Practice and Mock Viva both embed a read-only `SnapshotIdeExplorer` (collapsible folder tree, modified-file filter, symbol/code search, multi-tab Monaco viewer with `Source`/`Diff`) backed strictly by `/api/v1/labs/{lab_id}/files|source|diff|search` so learners can browse and verify code themselves without leaking hidden answers, hints, or grading rubrics.
+- **D32 (Accepted)**: Align viva question taxonomy & rendering with actual laptop-based OS viva/lab exams:
+  - Focus on practical, high-signal oral exam formats: (1) direct **when/why** mechanism questions (`mechanism`, `conceptual`), (2) **concrete parameter dry-run / `output_prediction`** (passing specific CLI arguments/inputs and predicting exact output/behavior), and (3) **fill-in-1–2-lines of code** (`code_fill_blank`) using masked ```` ```c ```` excerpts without unmasked `snippet_json` leakage.
+  - Render fenced code blocks cleanly in Practice and Mock Viva via `QuestionTextView`.
 
 ## Open items before full implementation validation
 

@@ -23,6 +23,7 @@ import type {
 } from "../../api/types";
 import { EvidenceChip } from "../../components/EvidenceChip";
 import { MonacoCodeViewer } from "../../components/MonacoCodeViewer";
+import { QuestionTextView } from "../../components/QuestionTextView";
 
 interface ProgressPageProps {
   onPracticeTopics: (labIds: ("lab01" | "lab02" | "lab03")[], topicIds: string[]) => void;
@@ -357,7 +358,7 @@ export function ProgressPage({ onPracticeTopics }: ProgressPageProps) {
                       </span>
                       <span className="font-mono text-[10px]">snapshot: {ent.snapshot_id}</span>
                     </div>
-                    <div className="text-slate-100">{ent.question_text}</div>
+                    <QuestionTextView text={ent.question_text} className="text-slate-100" />
                     {ent.turns.map((t) => (
                       <div key={t.prompt_id} className="pl-3 border-l border-slate-700 space-y-1">
                         <div className="text-slate-300">

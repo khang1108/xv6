@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Code2,
   GitBranch,
   GraduationCap,
   Loader2,
@@ -25,7 +26,9 @@ import type {
 } from "../../api/types";
 import { EvidenceChip } from "../../components/EvidenceChip";
 import { MonacoCodeViewer } from "../../components/MonacoCodeViewer";
+import { QuestionTextView } from "../../components/QuestionTextView";
 import { SafeMermaidDiagram } from "../../components/SafeMermaidDiagram";
+import { SnapshotIdeExplorer } from "../../components/SnapshotIdeExplorer";
 import { useDraftStorage } from "../../state/useDraftStorage";
 
 interface MockVivaPageProps {
@@ -46,6 +49,8 @@ export function MockVivaPage({
   const [review, setReview] = useState<ReviewView | null>(null);
   const [reviewSource, setReviewSource] = useState<SourceResponse | null>(null);
   const [reviewHighlight, setReviewHighlight] = useState<{ start: number; end: number } | null>(null);
+  const [ideOpen, setIdeOpen] = useState(false);
+  const [ideMode, setIdeMode] = useState<"source" | "diff">("source");
 
   const [busyMsg, setBusyMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -507,7 +512,7 @@ export function MockVivaPage({
                 </div>
               </div>
 
-              <div className="text-sm text-slate-100 font-medium">{ent.question_text}</div>
+              <QuestionTextView text={ent.question_text} className="text-sm text-slate-100 font-medium" />
 
               {ent.turns.map((t) => (
                 <div key={t.prompt_id} className="rounded bg-slate-950/70 border border-slate-800 p-3">
@@ -578,109 +583,164 @@ export function MockVivaPage({
   // Active Mock Viva screen (Zero hints, zero source panel, zero verdict feedback)
   const mp = session.mock_progress;
   const activeQ = session.active_question;
+  const showIde = ideOpen && session.state === "awaiting_answer" && Boolean(activeQ);
 
   return (
-    <div className="p-6 max-w-4xl mx-auto w-full space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 text-sm font-bold">
-              Question {mp?.current_slot ?? 1} / 9
-            </span>
-            {activeQ && (
-              <span className="px-2.5 py-1 rounded bg-slate-800 text-slate-200 text-xs font-medium">
-                {activeQ.lab_id.toUpperCase()} · {activeQ.category}
-              </span>
-            )}
-          </div>
-          {mp && (
-            <div className="flex gap-3 text-xs text-slate-400 font-mono">
-              {(["lab01", "lab02", "lab03"] as const).map((lid) => (
-                <span key={lid}>
-                  {lid}: {mp.per_lab[lid]?.done ?? 0}/3
+    <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+      <div className="flex-1 min-w-0 overflow-y-auto p-6 space-y-5">
+        <div className="max-w-4xl mx-auto w-full space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-1 rounded bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 text-sm font-bold">
+                  Question {mp?.current_slot ?? 1} / 9
                 </span>
-              ))}
+                {activeQ && (
+                  <span className="px-2.5 py-1 rounded bg-slate-800 text-slate-200 text-xs font-medium">
+                    {activeQ.lab_id.toUpperCase()} · {activeQ.category}
+                  </span>
+                )}
+              </div>
+              {mp && (
+                <div className="flex gap-3 text-xs text-slate-400 font-mono">
+                  {(["lab01", "lab02", "lab03"] as const).map((lid) => (
+                    <span key={lid}>
+                      {lid}: {mp.per_lab[lid]?.done ?? 0}/3
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
-        </div>
 
-        <button
-          type="button"
-          disabled={inFlight}
-          onClick={() => void handleEndEarly()}
-          className="px-3 py-1.5 rounded-lg border border-rose-500/40 text-rose-300 hover:bg-rose-500/10 text-xs font-medium inline-flex items-center gap-1.5"
-        >
-          <Square className="w-3.5 h-3.5" /> Kết thúc sớm
-        </button>
-      </div>
-
-      {mp?.neutral_confirmation && (
-        <div className="rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs text-slate-300 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>{mp.neutral_confirmation}</span>
-        </div>
-      )}
-
-      {busyMsg && (
-        <div className="rounded-lg border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-200 flex items-center gap-2">
-          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-          <span>{busyMsg}</span>
-        </div>
-      )}
-
-      {(errorMsg || session.last_error) && (
-        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-            <span>{errorMsg ?? session.last_error?.message}</span>
-          </div>
-          {session.allowed_actions.includes("retry") && (
-            <button
-              type="button"
-              disabled={inFlight}
-              onClick={() => void handleRetryMock()}
-              className="px-3 py-1 rounded bg-rose-500 text-white text-xs font-medium inline-flex items-center gap-1"
-            >
-              <RefreshCw className="w-3.5 h-3.5" /> Thử lại
-            </button>
-          )}
-        </div>
-      )}
-
-      {activeQ && (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
-          <div className="text-base font-medium text-slate-100 leading-relaxed">{activeQ.text}</div>
-
-          {session.state === "awaiting_answer" && (
-            <>
-              <textarea
-                rows={5}
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder="Nhập câu trả lời cho lượt Mock Viva này (không có gợi ý hay source trước khi tổng kết)..."
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm text-slate-100 focus:outline-none focus:border-emerald-500"
-              />
-              <div className="flex flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              {activeQ && session.state === "awaiting_answer" && (
                 <button
                   type="button"
-                  disabled={inFlight || !draft.trim()}
-                  onClick={() => void handleSubmitMockAnswer()}
-                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+                  onClick={() => setIdeOpen((v) => !v)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-medium inline-flex items-center gap-1.5"
                 >
-                  <Send className="w-4 h-4" /> Nộp câu trả lời
+                  <Code2 className="w-3.5 h-3.5" />
+                  {ideOpen ? "Ẩn IDE tra cứu" : "Mở IDE tra cứu code"}
                 </button>
+              )}
+              <button
+                type="button"
+                disabled={inFlight}
+                onClick={() => void handleEndEarly()}
+                className="px-3 py-1.5 rounded-lg border border-rose-500/40 text-rose-300 hover:bg-rose-500/10 text-xs font-medium inline-flex items-center gap-1.5"
+              >
+                <Square className="w-3.5 h-3.5" /> Kết thúc sớm
+              </button>
+            </div>
+          </div>
+
+          {mp?.neutral_confirmation && (
+            <div className="rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs text-slate-300 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>{mp.neutral_confirmation}</span>
+            </div>
+          )}
+
+          {busyMsg && (
+            <div className="rounded-lg border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-200 flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+              <span>{busyMsg}</span>
+            </div>
+          )}
+
+          {(errorMsg || session.last_error) && (
+            <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                <span>{errorMsg ?? session.last_error?.message}</span>
+              </div>
+              {session.allowed_actions.includes("retry") && (
                 <button
                   type="button"
                   disabled={inFlight}
-                  onClick={() => void handleSkipMock()}
-                  className="px-3.5 py-2 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm inline-flex items-center gap-1.5 disabled:opacity-50"
+                  onClick={() => void handleRetryMock()}
+                  className="px-3 py-1 rounded bg-rose-500 text-white text-xs font-medium inline-flex items-center gap-1"
                 >
-                  <SkipForward className="w-4 h-4" /> Bỏ qua câu này
+                  <RefreshCw className="w-3.5 h-3.5" /> Thử lại
                 </button>
-              </div>
-            </>
+              )}
+            </div>
+          )}
+
+          {activeQ && (
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
+              <QuestionTextView text={activeQ.text} className="text-base font-medium text-slate-100 leading-relaxed" />
+
+              {session.state === "awaiting_answer" && (
+                <>
+                  {!ideOpen && (activeQ.category === "implementation" || activeQ.category === "scenario") && (
+                    <div className="rounded-lg border border-sky-500/25 bg-sky-500/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-200">
+                      <span>Bạn có thể mở IDE chỉ đọc để tự tra cứu mã nguồn lab thay vì nhớ code.</span>
+                      <button
+                        type="button"
+                        onClick={() => setIdeOpen(true)}
+                        className="px-2.5 py-1 rounded bg-sky-600/30 hover:bg-sky-600/45 border border-sky-400/40 text-sky-100 font-medium inline-flex items-center gap-1.5 shrink-0"
+                      >
+                        <Code2 className="w-3.5 h-3.5" /> Mở IDE tra cứu code
+                      </button>
+                    </div>
+                  )}
+
+                  <textarea
+                    rows={5}
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    placeholder="Nhập câu trả lời cho lượt Mock Viva này (có thể mở IDE tra cứu code; chưa có gợi ý hay đáp án trước khi tổng kết)..."
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm text-slate-100 focus:outline-none focus:border-emerald-500"
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={inFlight || !draft.trim()}
+                      onClick={() => void handleSubmitMockAnswer()}
+                      className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <Send className="w-4 h-4" /> Nộp câu trả lời
+                    </button>
+                    <button
+                      type="button"
+                      disabled={inFlight}
+                      onClick={() => void handleSkipMock()}
+                      className="px-3.5 py-2 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm inline-flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <SkipForward className="w-4 h-4" /> Bỏ qua câu này
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           )}
         </div>
+      </div>
+
+      {showIde && activeQ && (
+        <aside className="w-full lg:w-[540px] xl:w-[640px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-800 bg-slate-900/40 p-4 flex flex-col gap-3 overflow-y-auto">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-200">
+              IDE tra cứu mã nguồn ({activeQ.lab_id.toUpperCase()})
+            </span>
+            <button
+              type="button"
+              onClick={() => setIdeOpen(false)}
+              className="text-xs text-slate-400 hover:text-slate-200"
+            >
+              Đóng
+            </button>
+          </div>
+          <SnapshotIdeExplorer
+            labId={activeQ.lab_id}
+            snapshotId={session.pinned_snapshots[activeQ.lab_id]}
+            topicSlug={activeQ.topic_id.split(":")[1]}
+            mode={ideMode}
+            onModeChange={setIdeMode}
+            height="480px"
+          />
+        </aside>
       )}
     </div>
   );

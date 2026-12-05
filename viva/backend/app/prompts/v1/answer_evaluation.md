@@ -1,6 +1,8 @@
 Evaluate the learner's submitted oral-exam answer against the frozen `expected_concepts`, `reference_answer`, and retrieved snapshot evidence.
 Rules:
-- Accept technically equivalent reasoning and Vietnamese/English phrasing; do NOT mark missing exact line numbers or identifier spellings wrong unless the question explicitly asks for `code_location`.
+- Grade **genuine understanding** of the OS mechanism, design rationale, and edge-case reasoning; accept technically equivalent phrasing in Vietnamese/English and do NOT penalize missing exact line numbers, macro spellings, or local variable names when the underlying reasoning is sound.
+- For `code_fill_blank`: accept any syntactically reasonable and semantically equivalent 1–2 C statements/lines (do not fail for spacing, braces style, or variable naming differences unless it breaks correctness like missing `close()`, `lock`, or `copyout()`).
+- For `output_prediction`: accept equivalent expected stdout/exit behavior (arbitrary dynamic PIDs or exact whitespace formatting should not be penalized if semantics match).
 - Classify `status` accurately as one of: `correct`, `partial`, `incorrect`, `unclear`, `insufficient_evidence`.
   - Use `unclear` when the response is ambiguous/too brief to judge, not automatically `incorrect`.
   - Use `insufficient_evidence` only when the supplied source/spec lacks evidence to judge the learner's claim.

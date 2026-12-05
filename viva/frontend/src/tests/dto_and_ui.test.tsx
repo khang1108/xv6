@@ -2,6 +2,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { EvidenceChip } from "../components/EvidenceChip";
 import { MonacoCodeViewer } from "../components/MonacoCodeViewer";
+import { QuestionTextView } from "../components/QuestionTextView";
 import { SafeMermaidDiagram } from "../components/SafeMermaidDiagram";
 import type { SourceRef, WorkflowResponse } from "../api/types";
 
@@ -81,5 +82,14 @@ describe("OS Viva UI components", () => {
     expect(screen.getByText(/không phải runtime trace/i)).toBeInTheDocument();
     expect(screen.getByText(/\[process\] vmprint/)).toBeInTheDocument();
     expect(screen.getByText(/Nhánh điều kiện được suy luận tĩnh/)).toBeInTheDocument();
+  });
+
+  it("renders QuestionTextView with fenced C fill-in-the-blank code blocks", () => {
+    const sample =
+      "Điền 1–2 dòng code bị khuyết trong pingpong:\n```c\nif (pid == 0) {\n  // ___ ĐIỀN 1-2 DÒNG CODE ___\n  read(p2c[0], &b, 1);\n}\n```";
+    render(<QuestionTextView text={sample} />);
+    expect(screen.getByText(/Điền 1–2 dòng code bị khuyết/i)).toBeInTheDocument();
+    expect(screen.getByText("// ___ ĐIỀN 1-2 DÒNG CODE ___")).toBeInTheDocument();
+    expect(screen.getByText("read(p2c[0], &b, 1);")).toBeInTheDocument();
   });
 });

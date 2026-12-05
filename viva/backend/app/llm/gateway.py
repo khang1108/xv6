@@ -301,18 +301,33 @@ class StubLLMProvider:
 
             if category == "theory":
                 q_text = (
-                    f"[Lượt {variant}] Trong bài {topic_id.split(':')[-1]}, hãy giải thích nguyên lý hoạt động cốt lõi "
-                    f"của cơ chế liên quan tới {sym_label} theo tài liệu môn học?"
+                    f"[Lượt {variant}] Trong bài {topic_id.split(':')[-1]}, cơ chế liên quan tới {sym_label} "
+                    f"hoạt động khi nào và tại sao thiết kế như vậy (điều kiện đóng/chờ/bảo vệ)?"
+                )
+            elif category == "scenario" and strategy == "output_prediction":
+                q_text = (
+                    f"[Lượt {variant}] Khi chạy {topic_id.split(':')[-1]} với tham số/ngữ cảnh chuẩn của {primary_path} "
+                    f"(liên quan tới {sym_label}), chương trình/kernel sẽ cho ra kết quả và trạng thái gì? Giải thích ngắn gọn từng bước."
                 )
             elif category == "scenario":
                 q_text = (
-                    f"[Lượt {variant}] Giả sử trong {primary_path} tại {sym_label}, một điều kiện biên hoặc tài nguyên "
-                    f"bị bỏ sót hoặc đảo thứ tự thực thi; hệ quả gì sẽ xảy ra và cần kiểm soát thế nào?"
+                    f"[Lượt {variant}] Giả sử trong {primary_path} tại {sym_label}, một bước đóng/chờ/kiểm tra biên "
+                    f"bị bỏ sót hoặc đảo thứ tự thực thi; hệ quả gì sẽ xảy ra?"
+                )
+            elif strategy == "code_fill_blank":
+                q_text = (
+                    f"[Lượt {variant}] Xem đoạn mã tóm tắt từ {primary_path} ({sym_label}) dưới đây và điền 1–2 dòng code bị khuyết:\n"
+                    f"```c\n"
+                    f"// Ngữ cảnh: {primary_path} -> {sym_label}\n"
+                    f"if (/* điều kiện hợp lệ / kiểm tra biên */) {{\n"
+                    f"  // ___ ĐIỀN 1-2 DÒNG CODE ___ (đóng tài nguyên / xử lý chính / trả kết quả)\n"
+                    f"}}\n"
+                    f"```"
                 )
             else:
                 q_text = (
-                    f"[Lượt {variant}] Trong mã nguồn thực tế tại {primary_path} (hàm/phần {sym_label}), "
-                    f"nhóm đã triển khai luồng xử lý và kiểm soát dữ liệu/trạng thái như thế nào?"
+                    f"[Lượt {variant}] Mở tệp {primary_path} (phần {sym_label}) trong IDE để đối chiếu: "
+                    f"hãy giải thích luồng xử lý chính và tại sao các bước đóng/chờ/kiểm soát lỗi được đặt ở vị trí đó?"
                 )
 
             payload = {
